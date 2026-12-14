@@ -1,0 +1,28 @@
+/* Zill Bill — Brand Design Tokens v1.0 (Concept C) */
+:root {
+  /* Core Brand Palette */
+  --zb-midnight-ink: #101820;
+  --zb-electric-lime: #C8F546;
+  --zb-soft-ivory: #F7F8F3;
+  --zb-slate-grey: #64748B;
+  --zb-white: #FFFFFF;
+  --zb-black: #000000;
+
+  /* Semantic UI Surfaces */
+  --zb-bg-light: var(--zb-soft-ivory);
+  --zb-bg-dark: var(--zb-midnight-ink);
+  --zb-text-primary: var(--zb-midnight-ink);
+  --zb-text-secondary: var(--zb-slate-grey);
+  --zb-text-inverse: var(--zb-white);
+  --zb-accent-primary: var(--zb-electric-lime);
+
+  /* Typography */
+  --zb-font-sans: 'Satoshi', 'Manrope', 'Geist', 'Noto Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --zb-font-mono: 'Geist Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace;
+
+  /* Radius & Elevation */
+  --zb-radius-sm: 4px;
+  --zb-radius-md: 8px;
+  --zb-radius-lg: 16px;
+  --zb-radius-icon: 22%;
+}

@@ -1,0 +1,44 @@
+[
+  {
+    "source": "Zill_Bill_Brand_Identity_v1.0.zip",
+    "bytes": 866039,
+    "sha256": "b1528821513d0bfdaedee8b69696dae8a6753808a816c51cee60b93b71f72a3f",
+    "archive_file_count": 59
+  },
+  {
+    "source": "Zill_Bill_Website_Mockups.zip",
+    "bytes": 26276768,
+    "sha256": "3278412dd42c5aa256e2bc431a65d122df5b3b5e46ea6227696b14f04f85271b",
+    "archive_file_count": 91
+  },
+  {
+    "source": "prd_rektrs_restaurant_system_v3_1_final_master_modular_edition.md",
+    "bytes": 28557,
+    "sha256": "87cd82a6f56936a164d4515fec5b582110e2b2b6fb44afba41608b67c11b3094"
+  },
+  {
+    "source": "Zill_Bill_Orion_Reference_Website_Master_Prompt.md",
+    "bytes": 31445,
+    "sha256": "69a4ece629463f1035485b05313a5272d71dac0fd42855d8937904b276ed0355"
+  },
+  {
+    "source": "Pasted text(20261213-224815).txt",
+    "bytes": 24341,
+    "sha256": "2769e462b1efdd6941eada6334341cd863f6849be5e7d3f39b3066a704867a11"
+  },
+  {
+    "source": "Pasted text(20261213-234553).txt",
+    "bytes": 13575,
+    "sha256": "2547f04418d3f497761dafa3390448889f22f098bde4a848508c4c00076fad9c"
+  },
+  {
+    "source": "screencapture-behance-net-gallery-259555843-Orion-One-Landing-Page-for-Five-POS-Products-2026-12-14-03_51_20.webp",
+    "bytes": 37972,
+    "sha256": "4f61564c1ac4f624909aff5651c19884d0c77cb50c20d808b5167ddb3f68e793"
+  },
+  {
+    "source": "screencapture-behance-net-gallery-259555843-Orion-One-Landing-Page-for-Five-POS-Products-2026-12-14-03_51_20.pdf",
+    "bytes": 13769978,
+    "sha256": "7207b4f37669bb00677eb86c883916aa0c37b6075e1524aa33ffca673e789f5d"
+  }
+]

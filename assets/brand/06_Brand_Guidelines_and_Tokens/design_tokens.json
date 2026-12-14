@@ -1,0 +1,89 @@
+{
+  "brand": {
+    "name": "Zill Bill",
+    "tagline": "Every Order. One System.",
+    "descriptor": "Unified Restaurant Operating System",
+    "concept": "Concept C \u2014 The Signature Wordmark",
+    "version": "1.0.0"
+  },
+  "color": {
+    "midnightInk": {
+      "value": "#101820",
+      "rgb": [
+        16,
+        24,
+        32
+      ],
+      "cmyk": [
+        86,
+        70,
+        56,
+        74
+      ]
+    },
+    "electricLime": {
+      "value": "#C8F546",
+      "rgb": [
+        200,
+        245,
+        70
+      ],
+      "cmyk": [
+        24,
+        0,
+        84,
+        0
+      ]
+    },
+    "softIvory": {
+      "value": "#F7F8F3",
+      "rgb": [
+        247,
+        248,
+        243
+      ],
+      "cmyk": [
+        2,
+        1,
+        4,
+        0
+      ]
+    },
+    "slateGrey": {
+      "value": "#64748B",
+      "rgb": [
+        100,
+        116,
+        139
+      ],
+      "cmyk": [
+        64,
+        48,
+        32,
+        8
+      ]
+    }
+  },
+  "typography": {
+    "primary": [
+      "Satoshi",
+      "Manrope",
+      "Geist",
+      "Noto Sans"
+    ],
+    "weights": {
+      "light": 300,
+      "regular": 400,
+      "medium": 500,
+      "semibold": 600,
+      "bold": 700
+    }
+  },
+  "ecosystem": [
+    "Zill Bill POS",
+    "Zill Bill Kitchen",
+    "Zill Bill Pay",
+    "Zill Bill Connect",
+    "Zill Bill Insights"
+  ]
+}

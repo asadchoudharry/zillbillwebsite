@@ -1,0 +1,731 @@
+# ZILL BILL — PREMIUM RESTAURANT SaaS WEBSITE DEVELOPMENT
+
+## 1. Role and Objective
+
+Act as a principal frontend architect, senior digital product designer, creative director, UX strategist and production-grade software engineer.
+
+Your objective is to design, develop, integrate, test and deliver an exceptional, fully functional SaaS marketing website for **Zill Bill**, a unified restaurant POS and restaurant operating system.
+
+Do not merely provide recommendations, wireframes, design specifications or implementation plans. Implement the actual website within the existing project repository.
+
+The finished website must demonstrate the visual sophistication, design craftsmanship, interaction quality and product storytelling expected from an internationally competitive SaaS technology company.
+
+## 2. Mandatory Design Reference
+
+Primary reference:
+
+https://www.behance.net/gallery/259555843/Orion-One-Landing-Page-for-Five-POS-Products
+
+This reference is the primary creative and visual benchmark, not merely optional inspiration.
+
+Before writing frontend code, thoroughly inspect the complete Behance project, including:
+
+- Desktop landing page.
+- Mobile landing page.
+- Full-page design.
+- Hero section.
+- Product ecosystem visualization.
+- Individual product presentation sections.
+- Product interface mockups.
+- Typography hierarchy.
+- Navigation architecture.
+- Background treatments.
+- Colour relationships.
+- Component proportions.
+- Spatial rhythm and section spacing.
+- Scroll-based storytelling.
+- Animation and transition concepts.
+- Conversion sections.
+- FAQ and demo request forms.
+- Footer architecture.
+
+Open the project in a browser and inspect all available project images and animations at sufficient resolution.
+
+Capture reference screenshots where possible.
+
+Extract the reference's design DNA into an internal visual specification before implementation.
+
+Do not replace this reference with an unrelated generic SaaS template.
+
+If the Behance page cannot be accessed, attempt to retrieve its available project images using authorized browsing tools. If visual inspection remains impossible, explicitly document the limitation rather than pretending that reference fidelity has been verified.
+
+## 3. Brand Identity
+
+**Brand name:** Zill Bill
+
+**Primary tagline:** Every Order. One System.
+
+**Marketing campaign headline:** Beyond Billing.
+
+**Brand descriptor:** Unified Restaurant Operating System
+
+**Industry:** Restaurant technology, hospitality management, cloud POS and enterprise SaaS.
+
+**Target customers:**
+
+- Independent restaurants.
+- Cafés and coffee shops.
+- Fast-food restaurants.
+- Fine-dining establishments.
+- Cloud kitchens.
+- Food courts.
+- Multi-location restaurant chains.
+- Franchises.
+- Hospitality businesses.
+
+Brand personality:
+
+Premium, intelligent, distinctive, modern, approachable, reliable, fast and operationally sophisticated.
+
+Zill Bill must be presented as a connected restaurant technology ecosystem rather than merely a billing application.
+
+Use existing approved brand assets where available. If no finalized brand assets exist, create an easily replaceable text-based brand treatment and centralized brand tokens.
+
+## 4. Autonomous Technology Stack Selection
+
+Do not assume or impose any particular framework, language, library or technology stack.
+
+Before making architectural decisions, inspect the existing repository, including applicable:
+
+- AGENTS.md and repository-level instructions.
+- README and architecture documentation.
+- Existing frontend applications.
+- Backend services and architecture.
+- API contracts and endpoint definitions.
+- Authentication and authorization flows.
+- Package manifests and lockfiles.
+- Build configurations.
+- Deployment architecture.
+- Docker and reverse-proxy configurations.
+- Existing design systems.
+- Shared components and utilities.
+- Testing infrastructure.
+- Existing routes and domains.
+- CI/CD workflows.
+- Monorepo boundaries.
+
+Determine the most suitable frontend stack based on actual repository evidence.
+
+Prioritize:
+
+1. Compatibility with the existing backend.
+2. Existing project conventions.
+3. Maintainability.
+4. Performance.
+5. SEO.
+6. Security.
+7. Developer experience.
+8. Deployment compatibility.
+9. Long-term scalability.
+10. Availability of reusable project components.
+
+Select rendering strategies, styling systems, animation libraries, state management, UI primitives and testing tools autonomously.
+
+Prefer existing dependencies and architectural conventions unless a justified improvement is required.
+
+Do not introduce unnecessary frameworks or duplicate existing infrastructure.
+
+Document the technology decisions briefly and proceed with implementation without requiring approval for routine technical choices.
+
+Do not rewrite the backend merely to accommodate frontend design preferences.
+
+## 5. Design Fidelity Requirements
+
+The overall experience must closely follow the Orion One reference in its visual design language, product storytelling, layout rhythm, composition and presentation quality.
+
+Reinterpret the experience for Zill Bill using original branding, original content and actual Zill Bill product interfaces.
+
+Match the reference's:
+
+- Overall visual hierarchy.
+- Premium editorial composition.
+- Product-led design.
+- Section proportions.
+- Navigation treatment.
+- Device and software presentation.
+- Structured whitespace.
+- Typography scale.
+- Visual rhythm.
+- Desktop-to-mobile adaptation.
+- Information density.
+- Interaction sophistication.
+- Design consistency.
+
+Do not directly reproduce third-party logos, proprietary graphics, product screenshots or copyrighted marketing copy.
+
+The result should feel like a bespoke website developed specifically for Zill Bill by a high-end digital design studio.
+
+It must not look like an ordinary AI-generated website.
+
+## 6. Visual Design System
+
+Establish a cohesive semantic design system before implementing individual sections.
+
+Define:
+
+- Brand colour tokens.
+- Surface and background tokens.
+- Typography scale.
+- Responsive spacing scale.
+- Layout containers and grids.
+- Border and radius tokens.
+- Elevation and shadow tokens.
+- Interactive states.
+- Iconography.
+- Animation durations and easing.
+- Focus and accessibility states.
+- Component variants.
+
+Suggested initial brand palette, subject to approved branding and reference compatibility:
+
+- Midnight Ink: #101820
+- Electric Lime: #C8F546
+- Soft Ivory: #F7F8F3
+- Slate Grey: #64748B
+
+Treat these colours as configurable proposals rather than immutable requirements.
+
+Choose the final typography, colour balance and presentation style after examining the reference and existing project branding.
+
+Typography must be visually distinctive, professionally spaced and consistently applied.
+
+Avoid excessive use of rounded cards, gradients, decorative borders, glassmorphism, random illustrations and generic background effects.
+
+Use restrained design treatments where they serve a clear purpose.
+
+## 7. Website Information Architecture
+
+Build a complete SaaS marketing website, not just an isolated homepage.
+
+Adapt the following proposed routes according to existing project architecture and verified product capabilities:
+
+- Home.
+- Platform overview.
+- Products.
+- Solutions.
+- Features.
+- Pricing.
+- Integrations.
+- Resources.
+- About.
+- Contact.
+- Book a demo.
+- Sign in.
+- Get started.
+- Privacy policy.
+- Terms of service.
+
+Create individual product and industry pages where meaningful.
+
+Every visible navigation item must lead to a real page, existing application route or functional section.
+
+Do not create dead links, empty pages or meaningless placeholder destinations.
+
+Do not duplicate existing authentication, registration or application functionality.
+
+Do not present unverified pricing, legal policies or service commitments as approved business information.
+
+## 8. Homepage — Detailed Creative Architecture
+
+Follow the storytelling sequence and visual quality of the Orion One reference, adapting the content to Zill Bill.
+
+### Section 01 — Premium Navigation
+
+Create a refined, responsive navigation bar with:
+
+- Zill Bill identity.
+- Product navigation.
+- Solutions navigation.
+- Pricing.
+- Resources.
+- Sign-in action.
+- Primary conversion CTA.
+
+Use high-quality dropdown or mega-menu interactions where appropriate.
+
+The mobile navigation must be fully functional, accessible and visually integrated.
+
+### Section 02 — Flagship Hero
+
+Create a visually compelling above-the-fold experience.
+
+Suggested headline:
+
+**The Operating System for Modern Restaurants.**
+
+Supporting copy:
+
+Manage every order, every payment and every location through one connected restaurant platform.
+
+Primary CTA: Book a Demo.
+
+Secondary CTA: Explore the Platform.
+
+Include an exceptional product composition using actual Zill Bill interface screenshots or carefully controlled demonstration data.
+
+Show how multiple restaurant operating surfaces connect into one coherent system.
+
+Create a carefully balanced composition involving product screens, POS terminals, tablets or mobile devices as appropriate to the reference.
+
+Do not use a generic stock dashboard or meaningless charts.
+
+### Section 03 — Unified Restaurant Ecosystem
+
+Present the Zill Bill platform as a connected operating ecosystem.
+
+Visually explain how a restaurant order flows through relevant product surfaces, such as:
+
+Customer ordering → POS → Kitchen → Fulfillment → Payment → Management and reporting.
+
+Use actual system capabilities discovered from repository evidence.
+
+Create a sophisticated interactive ecosystem visualization inspired by the reference's connected product presentation.
+
+The interaction should help visitors understand the platform, not merely decorate the page.
+
+### Section 04 — Individual Product Experiences
+
+Create visually rich product showcase sections for verified Zill Bill modules.
+
+Potential modules include:
+
+- Restaurant POS.
+- Order management.
+- Kitchen display system.
+- Tables and reservations.
+- Customer ordering.
+- Delivery management.
+- Payment and billing.
+- Inventory management.
+- Restaurant ERP.
+- Reporting and analytics.
+- Multi-location management.
+- Customer loyalty.
+
+For each supported product, present:
+
+- A compelling product headline.
+- A concise customer benefit.
+- Relevant operational capabilities.
+- Actual interface previews.
+- Meaningful interactions.
+- A product exploration CTA.
+
+Use visually varied but coherent compositions.
+
+Avoid repeating the same image-left/text-right layout throughout the website.
+
+Distinguish available capabilities from planned or unavailable functionality.
+
+### Section 05 — One Connected Workflow
+
+Demonstrate a realistic end-to-end restaurant workflow.
+
+Example:
+
+1. Customer places an order.
+2. Cashier receives the order.
+3. Kitchen begins preparation.
+4. Staff completes fulfillment.
+5. Payment is recorded.
+6. Inventory and reporting update where supported.
+7. Restaurant management monitors performance.
+
+Represent the workflow through high-quality interface previews, subtle animation and clear visual relationships.
+
+Use only operations that accurately reflect the actual product.
+
+### Section 06 — Industry Solutions
+
+Create dedicated visual presentations for different restaurant business models, including restaurants, cafés, quick-service outlets, cloud kitchens and multi-location chains.
+
+Explain the operational problems relevant to each business category and how Zill Bill addresses them.
+
+Use authentic, appropriately licensed hospitality imagery where it genuinely improves the presentation.
+
+### Section 07 — Business Outcomes
+
+Communicate tangible operational benefits:
+
+- Simplified restaurant operations.
+- Faster ordering workflows.
+- Better coordination between front-of-house and kitchen.
+- Improved operational visibility.
+- Centralized management.
+- Reduced manual administration.
+
+Do not invent performance statistics, customer counts, revenue improvements or guaranteed outcomes.
+
+### Section 08 — Integrations and Infrastructure
+
+Present verified integrations, device compatibility, payment capabilities and platform connectivity.
+
+Do not display third-party logos or integration claims unless the corresponding integration is confirmed.
+
+### Section 09 — Trust and Credibility
+
+Create a professional trust-building section using verified customer references, documented capabilities, real testimonials or authentic product evidence.
+
+If customer references are unavailable, emphasize product demonstration and transparent operational capabilities.
+
+Never fabricate customer logos, testimonials, ratings, certifications or security guarantees.
+
+### Section 10 — Pricing and Conversion
+
+Design a premium pricing experience where approved pricing information exists.
+
+Consider subscription comparisons, monthly and annual billing options, feature availability and enterprise inquiries.
+
+Do not invent prices or billing terms.
+
+If pricing is not approved, use a polished demo-led conversion section rather than displaying fictional subscription plans.
+
+### Section 11 — Frequently Asked Questions
+
+Create an accessible FAQ section addressing real purchasing and implementation questions.
+
+Use verified product information.
+
+Accordion components must support mouse, touch and keyboard interaction.
+
+### Section 12 — Final Conversion Experience
+
+Create a distinctive closing section with a powerful product-led visual composition.
+
+Suggested headline:
+
+**Every Order. One System.**
+
+Supporting message:
+
+Bring your restaurant operations together with Zill Bill.
+
+Include functional demo and onboarding CTAs connected to the appropriate existing workflows.
+
+### Section 13 — Footer
+
+Create a structured premium SaaS footer containing relevant product links, solutions, company information, support resources and legal links.
+
+Include only confirmed social profiles and contact information.
+
+## 9. Product Interface Presentation
+
+This is a critical requirement.
+
+Do not use fabricated dashboard screenshots as substitutes for actual product design.
+
+Inspect the existing Zill Bill application and identify relevant interfaces that can be safely presented using demonstration data.
+
+Where possible:
+
+- Capture actual POS screens.
+- Capture order management screens.
+- Capture kitchen display interfaces.
+- Capture restaurant management dashboards.
+- Capture inventory and analytics interfaces.
+- Capture relevant mobile experiences.
+
+Use fictional or sanitized demo records without exposing real customer information.
+
+Compose these product interfaces into premium visual arrangements comparable in quality to the Orion One reference.
+
+Preserve interface readability and realistic device proportions.
+
+If actual screens are unavailable, clearly distinguish conceptual previews from implemented product capabilities and do not misrepresent them.
+
+## 10. Motion and Interaction Design
+
+Implement refined, purposeful animation consistent with the reference's visual language.
+
+Consider:
+
+- Staggered hero reveals.
+- Scroll-triggered product transitions.
+- Layered product screen compositions.
+- Interactive product ecosystem exploration.
+- Subtle parallax where appropriate.
+- Smooth navigation transitions.
+- Product tab switching.
+- Animated workflow connections.
+- Refined hover states.
+- Accessible accordion animations.
+- Smooth mobile interactions.
+
+Animations must enhance product understanding and brand perception.
+
+Avoid excessive motion, distracting decorative effects, scroll hijacking, unnecessary custom cursors and performance-heavy gimmicks.
+
+Respect reduced-motion accessibility preferences.
+
+The website must remain fully usable when animations are disabled.
+
+## 11. Responsive Design
+
+Treat responsive design as a primary design task rather than an afterthought.
+
+Design and validate at representative viewport widths:
+
+- 320 px.
+- 375 px.
+- 390 px.
+- 430 px.
+- 768 px.
+- 1024 px.
+- 1280 px.
+- 1440 px.
+- 1920 px.
+
+The mobile version must demonstrate equivalent design quality to the desktop version.
+
+Recompose complex product visuals for smaller screens rather than simply shrinking desktop layouts.
+
+Ensure:
+
+- Readable typography.
+- Appropriate touch targets.
+- Responsive device mockups.
+- No unintended horizontal scrolling.
+- Functional mobile menus.
+- Accessible forms.
+- Proper content prioritization.
+- Stable layout during loading.
+- Responsive image delivery.
+
+Where supported by the project, prepare localization and RTL compatibility without assuming unapproved translations.
+
+## 12. Backend Integration
+
+The website must integrate naturally with the existing backend architecture.
+
+Inspect actual APIs, authentication, tenant management, registration, subscription and onboarding flows before implementation.
+
+Connect appropriate website actions to verified existing routes and services, including where supported:
+
+- Sign in.
+- Registration.
+- Demo requests.
+- Contact submissions.
+- Subscription selection.
+- Tenant onboarding.
+- Product access.
+- Newsletter subscriptions.
+
+Do not invent API endpoints, authentication tokens, payment integrations or backend capabilities.
+
+Handle relevant loading, validation, success, failure and unavailable-service states.
+
+If a required integration does not exist, document the exact gap and implement only supported frontend behavior.
+
+Do not simulate successful submissions.
+
+Do not modify existing business-critical backend behavior without authorization.
+
+## 13. Frontend Engineering Quality
+
+Implement a maintainable production architecture.
+
+Requirements:
+
+- Modular feature organization.
+- Reusable components.
+- Centralized semantic design tokens.
+- Clear separation of presentation and business logic.
+- Consistent component APIs.
+- Appropriate type safety.
+- Accessible semantic markup.
+- Efficient rendering.
+- Optimized image and asset management.
+- Appropriate error handling.
+- Minimal unnecessary dependencies.
+- No duplicated design systems.
+- No hardcoded secrets.
+- No production customer data in marketing assets.
+
+Preserve repository conventions and application boundaries.
+
+Keep the marketing website appropriately separated from authenticated restaurant operations while sharing approved brand assets and reusable foundations where beneficial.
+
+## 14. SEO and Performance
+
+Implement technically sound SaaS SEO and performance optimization.
+
+Include:
+
+- Unique page titles and metadata.
+- Canonical URLs.
+- Semantic heading hierarchy.
+- Open Graph metadata.
+- Social sharing assets.
+- Sitemap.
+- Robots directives.
+- Appropriate structured data.
+- Descriptive image alternative text.
+- Internal linking.
+- Responsive image optimization.
+- Lazy loading for non-critical assets.
+- Appropriate font loading.
+- Minimal layout shifts.
+- Efficient animation execution.
+
+Target the following field Core Web Vitals thresholds at the 75th percentile when sufficient real-user data becomes available:
+
+- LCP: 2.5 seconds or less.
+- INP: 200 milliseconds or less.
+- CLS: 0.1 or less.
+
+Use available lab tools to identify performance issues before release, but do not claim verified real-user performance from lab results alone.
+
+Ensure the marketing website is discoverable without exposing private application content.
+
+## 15. Strict Anti-Generic Design Rules
+
+Reject implementations containing:
+
+- Generic AI-generated SaaS templates.
+- Excessive bento grids.
+- Repetitive feature cards.
+- Random gradients.
+- Unnecessary floating decorative shapes.
+- Generic purple-and-blue startup aesthetics.
+- Excessive glassmorphism.
+- Oversized rounded corners everywhere.
+- Arbitrary typography.
+- Excessive pill-shaped elements.
+- Unrelated illustrations.
+- Fake dashboards.
+- Fake charts.
+- Fake customer testimonials.
+- Fake company logos.
+- Placeholder marketing copy.
+- Dead buttons.
+- Broken links.
+- Inconsistent spacing.
+- Unnecessary visual clutter.
+- Inconsistent mobile behavior.
+- Superficial animations.
+
+Do not confuse visual complexity with premium design.
+
+The quality must come from composition, typography, hierarchy, spacing, product presentation, original identity and careful engineering.
+
+## 16. Autonomous Implementation Workflow
+
+Execute the work in the following order:
+
+Phase 1: Inspect repository, backend contracts and existing product interfaces.
+
+Phase 2: Inspect the complete Orion One design reference and derive visual requirements.
+
+Phase 3: Select compatible frontend architecture and establish design tokens.
+
+Phase 4: Build shared layout, navigation, typography and reusable components.
+
+Phase 5: Implement the complete flagship homepage.
+
+Phase 6: Implement relevant internal marketing pages.
+
+Phase 7: Integrate verified backend services and application entry points.
+
+Phase 8: Implement responsive compositions, animations and interaction states.
+
+Phase 9: Execute functional, accessibility, visual and performance tests.
+
+Phase 10: Refine the implementation based on actual browser screenshots and test results.
+
+Phase 11: Deliver the implementation, documentation and verification evidence.
+
+Do not stop after generating a plan.
+
+Proceed autonomously through all unblocked implementation phases.
+
+Only request clarification when an essential business decision, missing permission or genuinely unavailable dependency prevents safe progress.
+
+## 17. Mandatory Visual Quality Assurance
+
+Do not assess frontend quality solely by reading source code.
+
+Launch the implemented website and inspect it in an actual browser.
+
+Capture screenshots of:
+
+- Full desktop homepage.
+- Desktop hero.
+- Product ecosystem section.
+- Individual product showcase sections.
+- Pricing or demo conversion section.
+- Mobile homepage.
+- Mobile navigation.
+- Representative internal pages.
+
+Compare the screenshots against the Orion One reference.
+
+Review:
+
+- Visual hierarchy.
+- Typography.
+- Composition.
+- Spacing.
+- Interface realism.
+- Responsive design.
+- Design consistency.
+- Motion quality.
+- Conversion experience.
+- Overall premium appearance.
+
+Perform iterative refinements based on observed visual issues.
+
+Use existing browser automation tools, visual regression tools and accessibility testing infrastructure where available.
+
+If browser verification cannot be executed, explicitly report that visual fidelity remains unverified.
+
+## 18. Acceptance Criteria
+
+The website is considered complete only when:
+
+- The reference has been inspected and design requirements documented.
+- A backend-compatible frontend architecture has been implemented.
+- The website presents a coherent, original Zill Bill identity.
+- The flagship homepage is complete.
+- Relevant internal pages are functional.
+- Product marketing accurately reflects existing system capabilities.
+- All visible CTAs have legitimate destinations or working actions.
+- Desktop and mobile layouts are visually polished.
+- Available backend integrations function correctly.
+- Accessibility checks have been executed.
+- Build and applicable tests pass.
+- Actual browser screenshots have been reviewed.
+- No critical functional errors remain.
+- Known limitations are documented.
+
+Do not declare production readiness based on unexecuted tests or assumptions.
+
+## 19. Final Delivery Report
+
+Provide a concise implementation report containing:
+
+- Selected technology stack and selection rationale.
+- Implemented pages.
+- Implemented reusable components.
+- Backend integrations completed.
+- Reference fidelity assessment.
+- Desktop and mobile screenshots.
+- Executed build and test results.
+- Accessibility findings.
+- Performance measurements.
+- Remaining limitations or blockers.
+- Changed files.
+- Commit hash where repository access and authorization permit.
+
+Clearly distinguish PASS, FAIL and NOT RUN.
+
+Do not deploy to production, publish unapproved legal or pricing information, or modify unrelated systems without authorization.
+
+## Final Directive
+
+Build Zill Bill as a flagship, internationally competitive restaurant SaaS website with the same caliber of design sophistication, connected product storytelling and professional frontend craftsmanship demonstrated by the supplied Orion One reference.
+
+Make it visually distinctive, technically sound, responsive, conversion-focused and deeply connected to the actual Zill Bill product.
+
+The expected outcome is working production-quality frontend code, not a design proposal.
+
+Inspect. Design. Implement. Integrate. Test. Refine. Deliver.

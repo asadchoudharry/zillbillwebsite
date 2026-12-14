@@ -1,0 +1,446 @@
+# ZILL BILL — GENERATE PRODUCT SCREEN MOCKUPS NOW
+
+**IMPORTANT: Stop all previous branding, logo generation, brand kit creation and documentation tasks. Those assets are already finalized.**
+
+Your only assignment is to generate actual high-resolution restaurant software dashboard images, mobile application screens and realistic device mockups for the Zill Bill marketing website.
+
+Use the previously supplied PRD v3.1, approved Zill Bill brand kit and Orion One website reference.
+
+Do not generate logos, brand guidelines, mood boards, presentations, design proposals or lengthy explanations.
+
+**Start generating the first product interface image immediately.**
+
+## 1. Design direction
+
+Create realistic, high-fidelity software interfaces that look like an actual working, professionally engineered restaurant operating system.
+
+The design quality must be comparable to internationally competitive enterprise restaurant software, with the premium product presentation demonstrated in the Orion One reference.
+
+Use:
+
+- Zill Bill's existing approved logo.
+- Midnight Ink #101820.
+- Electric Lime #C8F546 for marketing accents.
+- Soft Ivory #F7F8F3.
+- PRD-defined light operational interface #F8FAFC.
+- Emerald #059669 for operational actions.
+- Dark Slate #0B1120 for kitchen displays.
+- Inter or Plus Jakarta Sans typography.
+- Clear tables, meaningful charts, realistic operational data and professional information hierarchy.
+
+Do not redesign the brand.
+
+Do not create generic dashboards with meaningless charts.
+
+## 2. Generate these priority screens
+
+### IMAGE 01 — Flagship Restaurant POS Terminal
+
+Create an exceptionally polished, realistic, touch-first restaurant POS interface.
+
+Include:
+
+- Restaurant and branch selector.
+- Active cashier and shift number.
+- Online/offline connection indicator.
+- Dine-in, takeaway and delivery order modes where enabled.
+- Search and food categories.
+- Realistic food item thumbnails.
+- Menu item prices in PKR.
+- Active order cart.
+- Quantity and modifier controls.
+- Discounts.
+- Order hold and recall.
+- Subtotal, applicable tax and total.
+- Send to Kitchen action.
+- Large payment button.
+- Pending synchronization indicator when applicable.
+
+Use authentic Pakistani restaurant menu items, including biryani, burgers, karahi, kebabs, naan, fries and beverages.
+
+Create a premium widescreen POS interface at the highest available native resolution.
+
+**Generate this image first.**
+
+### IMAGE 02 — Live Restaurant Management Dashboard
+
+Create a sophisticated restaurant administration dashboard showing:
+
+- Today's sales.
+- Total orders.
+- Average order value.
+- Active tables.
+- Open orders.
+- Cash and digital payment breakdown.
+- Hourly revenue chart.
+- Sales by ordering channel.
+- Best-selling menu items.
+- Branch performance.
+- Live kitchen order status.
+- Low-stock alerts.
+- Cashier shift status.
+- Recent operational activity.
+- Manager alerts.
+
+Include a realistic enterprise sidebar with navigation groups for:
+
+Overview, Orders, Menu, Tables, Kitchen, Inventory, Customers, Finance, Employees, Reports, App Store and Settings.
+
+Display optional modules only when they are enabled in the fictional demonstration tenant.
+
+### IMAGE 03 — Real-Time Kitchen Display System
+
+Create a professional dark-mode restaurant KDS screen.
+
+Show:
+
+- Grill, Tandoor, Fryer, Drinks and Expo stations.
+- Incoming order tickets.
+- Table and order numbers.
+- Preparation timers.
+- Pending, preparing and ready states.
+- Amber and red delayed-order indicators.
+- Smart prep-time synchronization.
+- All-Day production counters.
+- Urdu and Roman Urdu cooking instructions.
+- Modifier badges.
+- Bump, Undo and Recall actions.
+- Expo bagging verification.
+- Rider handover status where applicable.
+
+Kitchen tickets must not show prices.
+
+Use a wide commercial kitchen display layout with excellent readability.
+
+### IMAGE 04 — Restaurant Floor Plan & Table Management
+
+Create a premium desktop/tablet restaurant floor management interface.
+
+Include:
+
+- Interactive visual floor plan.
+- Different table sizes.
+- Available, occupied, food-ready and billed tables.
+- Table occupancy timers.
+- Active table orders.
+- Assigned waiters.
+- Reservations.
+- Waiting customers.
+- Table transfer controls.
+- Selected table details.
+
+Make it look like an operational restaurant management tool, not an architectural drawing.
+
+### IMAGE 05 — Waiter Mobile Application
+
+Create four consistent individual mobile screens:
+
+1. Live restaurant table overview.
+2. Menu selection and customer order entry.
+3. Item modifiers, course Hold/Fire and Send & Stay.
+4. Kitchen-ready notifications and table service status.
+
+Use authentic modern smartphone interface dimensions.
+
+Create a separate premium marketing composition showing these four mobile screens together.
+
+### IMAGE 06 — Payments & Checkout
+
+Create a professional POS payment interface showing:
+
+- Total bill.
+- Cash payment.
+- External card terminal payment recording.
+- Gift card redemption.
+- Split-tender settlement.
+- Amount received.
+- Change calculation.
+- Outstanding balance.
+- Receipt options.
+
+Include separate interface states for split by item, split by seat and equal splitting where specified in the PRD.
+
+Keep calculations mathematically consistent.
+
+Do not represent unverified payment integrations as live.
+
+### IMAGE 07 — Inventory & Recipe Management Dashboard
+
+Create a realistic restaurant inventory management dashboard.
+
+Include:
+
+- Ingredient stock levels.
+- Units of measurement.
+- Reorder thresholds.
+- Low-stock alerts.
+- Recipe ingredients.
+- Ingredient consumption.
+- Physical stock variance.
+- Wastage.
+- Supplier purchase records.
+- Mandi purchases.
+- Food cost and COGS analytics.
+
+Use realistic ingredients, quantities and PKR values.
+
+### IMAGE 08 — Live Owner Pulse Mobile App
+
+Create four executive mobile dashboard screens showing:
+
+1. Today's sales, orders and branch performance.
+2. Real-time restaurant activity.
+3. High-value void, unusual discount and cash drawer alerts.
+4. Daily financial and shift summary.
+
+The mobile interface must look premium, practical and suitable for restaurant owners managing their businesses remotely.
+
+### IMAGE 09 — Customer QR Ordering & Self-Checkout
+
+Create four customer-facing mobile screens:
+
+1. Table QR access and session approval.
+2. Digital restaurant menu with attractive food photography.
+3. Shared table cart and order customization.
+4. Self-checkout, tip selection and order confirmation.
+
+Use a consistent fictional restaurant identity.
+
+### IMAGE 10 — Delivery Dispatch & Rider App
+
+Create a desktop delivery dispatch dashboard and corresponding mobile rider interface.
+
+Include:
+
+- New delivery orders.
+- Assigned riders.
+- Order preparation status.
+- Customer delivery locations.
+- Delivery fees.
+- Rider availability.
+- Cash-on-delivery amounts.
+- Rider cash float.
+- Delivery completion.
+- Cash settlement.
+
+Use realistic map-style visualizations and delivery cards with fictional locations.
+
+### IMAGE 11 — Operqon App Store
+
+Create a premium modular SaaS marketplace inside the Zill Bill administration application.
+
+Show:
+
+- Installed modules.
+- Available operational modules.
+- Payment plugins.
+- Fiscal plugins.
+- Enterprise modules.
+- Module dependencies.
+- Trial activation.
+- Module settings.
+- Activation status.
+- Three-step integration configuration.
+
+Include the PRD's Thin Core plus modular add-on architecture.
+
+Do not invent approved subscription prices.
+
+### IMAGE 12 — Finance & Restaurant ERP Dashboard
+
+Create an enterprise financial management interface featuring:
+
+- Sales and revenue.
+- Expenses.
+- Cash and bank balances.
+- Accounts receivable.
+- Corporate khata.
+- Customer udhaar.
+- Payment reconciliation.
+- Chart of accounts.
+- Double-entry journal.
+- Profit and loss.
+- Branch financial reporting.
+
+All displayed financial calculations must reconcile.
+
+### IMAGE 13 — Staff Management & Payroll
+
+Create a comprehensive restaurant workforce interface showing:
+
+- Employee directory.
+- Weekly shift roster.
+- Attendance.
+- Overtime.
+- Peshgi salary advances.
+- Tips distribution.
+- Payroll.
+- Employee payslips.
+
+### IMAGE 14 — Omnichannel Order Management
+
+Create a unified order management interface showing:
+
+- Counter orders.
+- Dine-in orders.
+- QR orders.
+- Direct online orders.
+- Delivery orders.
+- Aggregator orders.
+- Channel-specific order status.
+- Menu availability synchronization.
+- Sold-out items.
+- Commission tracking where supported.
+
+### IMAGE 15 — Enterprise Multi-Branch Command Center
+
+Create a premium multi-location restaurant management dashboard.
+
+Show PRD-based enterprise capabilities:
+
+- Branch comparison.
+- Central kitchen operations.
+- Stock requisitions and transfers.
+- Franchise performance.
+- Royalty management.
+- Multi-brand cloud kitchens.
+- Catering operations.
+- Demand forecasting.
+- Procurement.
+- Consolidated financial reporting.
+
+Identify unreleased capabilities as conceptual previews in the accompanying asset metadata.
+
+## 3. Generate website device mockups
+
+After producing the software interface images, reuse those exact interfaces inside the following premium marketing compositions:
+
+### Mockup 01 — Homepage Hero
+
+A large angled commercial POS touchscreen with the flagship Zill Bill POS interface visible.
+
+Realistic dark device bezel, controlled studio lighting, subtle shadow and clean background.
+
+### Mockup 02 — Zill Bill POS
+
+Commercial touchscreen terminal with receipt printer and supporting tablet.
+
+### Mockup 03 — Zill Bill Connect
+
+Four coordinated smartphone mockups showing waiter, customer ordering and delivery experiences.
+
+### Mockup 04 — Zill Bill Pay
+
+Payment checkout tablet and smartphone with accurate billing interfaces.
+
+### Mockup 05 — Zill Bill Kitchen
+
+Large widescreen commercial kitchen display showing active kitchen orders.
+
+### Mockup 06 — Zill Bill Insights
+
+Premium laptop showing the restaurant administration dashboard alongside an Owner Pulse smartphone.
+
+### Mockup 07 — Complete Product Ecosystem
+
+A professionally composed combination of:
+
+- POS terminal.
+- Laptop.
+- Kitchen display.
+- Tablet.
+- Smartphones.
+
+All devices must display their respective Zill Bill interfaces.
+
+Follow the Orion One reference's premium device composition and visual proportions.
+
+### Mockup 08 — Modular Platform
+
+Laptop showing Operqon App Store alongside supporting restaurant software interfaces.
+
+## 4. Image output requirements
+
+Generate actual images rather than descriptions.
+
+- Desktop dashboards: landscape, approximately 2560 × 1440 px where supported.
+- Tablet interfaces: approximately 2000 × 1500 px.
+- Mobile screens: portrait, approximately 1170 × 2532 px.
+- Marketing device compositions: approximately 3200 × 1800 px.
+
+Use the highest supported native resolution.
+
+Keep individual product interface screens flat, without device frames. Add device frames separately in marketing mockups.
+
+Export each screen independently.
+
+For marketing compositions, use transparent or clean Soft Ivory backgrounds where supported.
+
+Do not embed external marketing headlines or website CTA text into the images.
+
+## 5. Realistic operational data
+
+Use one consistent fictional restaurant:
+
+**The Urban Table — Gulberg, Lahore**
+
+Additional branches: DHA Lahore and Islamabad F-7.
+
+Use consistent PKR prices, order references, staff names, menu items, inventory records and operational states across the images.
+
+Demonstrate realistic real-time operational states such as:
+
+- Active orders.
+- Kitchen preparation timers.
+- Table occupancy.
+- Incoming notifications.
+- Rider assignment.
+- Payment settlement.
+- Low-stock alerts.
+- Branch sales.
+- Online/offline synchronization.
+
+These images represent realistic demonstration states, not a connection to live production data.
+
+If actual application screenshots are available, prioritize them over invented UI layouts.
+
+Otherwise, treat the images as PRD-based conceptual previews rather than verified screenshots of released software.
+
+## 6. STRICT EXECUTION RULES
+
+- Do not generate any additional logos.
+- Do not recreate the brand kit.
+- Do not spend time producing documentation before generating images.
+- Do not return text descriptions instead of images.
+- Do not create a collage as a substitute for separate dashboard assets.
+- Do not use placeholder text or meaningless charts.
+- Do not use unrelated stock software interfaces.
+- Do not ask for routine design approvals.
+- Maintain the same design language throughout.
+- Generate one screen at a time if multiple independent image outputs are unsupported.
+
+If your environment supports deterministic HTML/CSS rendering and screenshot capture, you may use it to achieve sharper and more accurate dashboard text.
+
+## 7. Delivery sequence
+
+Start with these five critical website assets:
+
+1. Flagship POS terminal interface.
+2. Restaurant management dashboard.
+3. Kitchen display system.
+4. Waiter mobile application.
+5. Complete product ecosystem mockup.
+
+Generate the remaining screens after completing these priority assets.
+
+Only after the actual images exist, organize them into:
+
+Zill_Bill_Website_Mockups.zip
+
+Use descriptive filenames and separate folders for Desktop Dashboards, Mobile Apps, POS, Kitchen, Finance, Enterprise and Marketing Mockups.
+
+If ZIP export is unavailable, provide the actual images individually.
+
+**Your next response must contain the first generated product interface image — not another plan, logo, brand board or explanation.**
+
+START NOW: GENERATE IMAGE 01 — ZILL BILL FLAGSHIP RESTAURANT POS TERMINAL.
