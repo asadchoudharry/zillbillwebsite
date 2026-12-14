@@ -1,15 +1,16 @@
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   fetchSessionMe,
   logoutSession,
-  redirectToKeycloak,
+  hostedLoginURL,
   type AuthSession,
 } from '@/lib/auth';
-import { setPreviewPersona, useHostContext } from '@/lib/host';
+import { getMarketingOrigin, setPreviewPersona, useHostContext } from '@/lib/host';
 
 interface AuthContextValue {
   session: AuthSession;
   loading: boolean;
+  error: string | null;
   refreshSession: () => Promise<AuthSession>;
   login: (returnTo?: string) => Promise<void>;
   signup: (returnTo?: string) => Promise<void>;
@@ -22,17 +23,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const host = useHostContext();
   const [session, setSession] = useState<AuthSession>({ authenticated: false });
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const generation = useRef(0);
 
   const refreshSession = useCallback(async () => {
+    const request = ++generation.current;
     setLoading(true);
-    const next = await fetchSessionMe();
-    setSession(next);
-    setLoading(false);
-    return next;
+    setError(null);
+    try {
+      const next = await fetchSessionMe();
+      if (request === generation.current) setSession(next);
+      return next;
+    } catch (err) {
+      if (request === generation.current) setError(err instanceof Error ? err.message : 'Unable to check your session.');
+      throw err;
+    } finally {
+      if (request === generation.current) setLoading(false);
+    }
   }, []);
 
   useEffect(() => {
-    void refreshSession();
+    void refreshSession().catch(() => {});
   }, [refreshSession, host.previewEnabled, host.previewPersona, host.kind]);
 
   const login = useCallback(
@@ -41,7 +52,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setPreviewPersona(returnTo?.startsWith('/admin') ? 'master_admin' : 'onboarded_customer');
         return;
       }
-      await redirectToKeycloak('login', returnTo);
+      window.location.assign(hostedLoginURL(returnTo));
     },
     [host.isProductionDomain, host.previewEnabled]
   );
@@ -52,7 +63,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setPreviewPersona('new_customer');
         return;
       }
-      await redirectToKeycloak('signup', returnTo);
+      window.location.assign(getMarketingOrigin() + '/get-started');
     },
     [host.isProductionDomain, host.previewEnabled]
   );
@@ -62,11 +73,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!host.isProductionDomain && host.previewEnabled) {
       setPreviewPersona('logged_out');
     }
+    ++generation.current;
+    setError(null);
+    setLoading(false);
     setSession({ authenticated: false });
   }, [host.isProductionDomain, host.previewEnabled]);
 
   return (
-    <AuthContext.Provider value={{ session, loading, refreshSession, login, signup, logout }}>
+    <AuthContext.Provider value={{ session, loading, error, refreshSession, login, signup, logout }}>
       {children}
     </AuthContext.Provider>
   );

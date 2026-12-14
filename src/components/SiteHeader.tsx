@@ -7,6 +7,7 @@ import { INDUSTRY_SOLUTIONS, ROLE_PROFILES } from '@/data/solutions';
 import { useAuth } from '@/context/AuthContext';
 import { getAppHostOrigin, setPreviewHost, useHostContext } from '@/lib/host';
 import { PWAInstallButton } from './PWAInstallButton';
+import { useFeedback } from './ui/FeedbackProvider';
 
 type MenuKey = 'products' | 'solutions' | 'resources' | null;
 
@@ -25,7 +26,8 @@ export function SiteHeader() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const host = useHostContext();
-  const { session, login, logout } = useAuth();
+  const { session, logout } = useAuth();
+  const { toast } = useFeedback();
   const [openMenu, setOpenMenu] = useState<MenuKey>(null);
   const [hoveredProduct, setHoveredProduct] = useState<ProductId | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -41,14 +43,10 @@ export function SiteHeader() {
     window.location.assign(`${getAppHostOrigin()}/dashboard`);
   };
 
-  const handleDirectLogin = () => {
-    if (!host.isProductionDomain && host.previewEnabled) {
-      setPreviewHost('app');
-      void login('/dashboard');
-      navigate('/dashboard');
-      return;
-    }
-    void login();
+  const handleDirectLogin = () => navigate('/login');
+  const handleLogout = async () => {
+    try { await logout(); navigate('/login'); }
+    catch (err) { toast.error(err instanceof Error ? err.message : 'Could not log out. Please retry.'); }
   };
 
   const headerRef = useRef<HTMLElement>(null);
@@ -303,7 +301,7 @@ export function SiteHeader() {
               </button>
               <button
                 type="button"
-                onClick={() => void logout()}
+                onClick={() => void handleLogout()}
                 className="inline-flex items-center gap-1.5 min-h-[44px] px-2.5 py-2 text-sm font-medium text-[#101820]/85 hover:text-[#101820] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <LogOut className="w-4 h-4" aria-hidden="true" />
@@ -320,10 +318,10 @@ export function SiteHeader() {
                 Log in
               </button>
               <Link
-                to="/book-demo"
+                to="/get-started"
                 className="inline-flex items-center justify-center min-h-[44px] px-4 py-2.5 text-sm font-semibold text-[#101820] bg-[#C8F546] hover:bg-[#D4FA63] rounded-lg border border-[#101820]/15 transition-colors whitespace-nowrap shrink-0"
               >
-                Book a Demo
+                Start free trial
               </Link>
             </>
           )}
@@ -341,10 +339,10 @@ export function SiteHeader() {
             </button>
           ) : (
             <Link
-              to="/book-demo"
+              to="/get-started"
               className="inline-flex items-center justify-center min-h-[44px] px-3.5 py-2 text-xs font-semibold text-[#101820] bg-[#C8F546] rounded-lg border border-[#101820]/15 whitespace-nowrap shrink-0"
             >
-              Book a Demo
+              Start trial
             </Link>
           )}
           <button
@@ -692,7 +690,7 @@ export function SiteHeader() {
                     type="button"
                     onClick={() => {
                       setMobileOpen(false);
-                      void logout();
+                      void handleLogout();
                     }}
                     className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 py-3 px-5 text-sm font-semibold text-[#101820] bg-white rounded-lg border border-[#101820]/15 cursor-pointer"
                   >
@@ -703,10 +701,10 @@ export function SiteHeader() {
               ) : (
                 <>
                   <Link
-                    to="/book-demo"
+                    to="/get-started"
                     className="w-full min-h-[44px] inline-flex items-center justify-center py-3 px-5 text-sm font-semibold text-[#101820] bg-[#C8F546] rounded-lg border border-[#101820]/15"
                   >
-                    Book a Demo
+                    Start free trial
                   </Link>
                   <button
                     type="button"

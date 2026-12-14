@@ -48,7 +48,8 @@ const PUBLIC_INDEXABLE_ROUTES = [
   '/support',
 ];
 
-const PUBLIC_NOINDEX_ROUTES = ['/privacy', '/terms', '/login', '/get-started'];
+const AUTH_PAGE_ROUTES = ['/login', '/get-started', '/forgot-password', '/reset-password', '/verify-email'];
+const PUBLIC_NOINDEX_ROUTES = ['/privacy', '/terms', ...AUTH_PAGE_ROUTES];
 const MARKETING_KNOWN_ROUTES = new Set([...PUBLIC_INDEXABLE_ROUTES, ...PUBLIC_NOINDEX_ROUTES]);
 
 const APP_HOST_ROUTES = new Set([
@@ -134,7 +135,7 @@ function getConfiguredEngineOrigin(): string {
 }
 
 function classifyRequestHost(req: Request): 'marketing' | 'app' | 'tenant' {
-  const rawHost = (req.get('x-forwarded-host') || req.get('host') || '').split(',')[0].trim().toLowerCase();
+  const rawHost = (req.get('host') || '').split(',')[0].trim().toLowerCase();
   const hostname = rawHost.split(':')[0];
   if (hostname === 'app.zillbill.com') return 'app';
   if (hostname.endsWith('.zillbill.com') && hostname !== 'www.zillbill.com' && hostname !== 'api.zillbill.com') {
@@ -192,6 +193,26 @@ async function createServer() {
     next();
   });
 
+  // Auth and application documents must never use an old cached SPA shell.
+  app.use((req: Request, res: Response, next: NextFunction) => {
+    const hostKind = classifyRequestHost(req);
+    const clean = req.path.length > 1 ? req.path.replace(/\/+$/, '') : '/';
+    if (AUTH_PAGE_ROUTES.includes(clean) || hostKind === 'app' || req.path.startsWith('/api/v1/')) {
+      res.setHeader('Cache-Control', 'no-store');
+      res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    }
+    if (AUTH_PAGE_ROUTES.includes(clean)) res.setHeader('Referrer-Policy', 'no-referrer');
+    if (hostKind === 'app' && (req.method === 'GET' || req.method === 'HEAD') && MARKETING_KNOWN_ROUTES.has(clean) && clean !== '/') {
+      res.redirect(302, AUTH_PAGE_ROUTES.includes(clean) ? 'https://zillbill.com' + clean : '/dashboard');
+      return;
+    }
+    // Keep public marketing and private application entry points on their own hosts.
+    if (hostKind === 'marketing' && (req.method === 'GET' || req.method === 'HEAD') && APP_HOST_ROUTES.has(clean) && clean !== '/') {
+      res.redirect(302, 'https://app.zillbill.com' + clean);
+      return;
+    }
+    next();
+  });
   app.use(express.json({ limit: '64kb' }));
 
   // Website health check endpoint
@@ -217,13 +238,15 @@ async function createServer() {
       'User-Agent': 'ZillBill-Frontend/1.0',
     };
 
+    const incomingOrigin = req.get('origin');
+    if (incomingOrigin) forwardHeaders.Origin = incomingOrigin;
     const incomingContentType = req.get('content-type');
     if (incomingContentType) forwardHeaders['Content-Type'] = incomingContentType;
     const incomingCookie = req.get('cookie');
     if (incomingCookie) forwardHeaders.Cookie = incomingCookie;
     const incomingAuth = req.get('authorization');
     if (incomingAuth) forwardHeaders.Authorization = incomingAuth;
-    const incomingHost = req.get('x-forwarded-host') || req.get('host');
+    const incomingHost = req.get('host');
     if (incomingHost) forwardHeaders['X-Forwarded-Host'] = incomingHost;
     const clientIp = req.ip || req.socket.remoteAddress;
     if (clientIp) forwardHeaders['X-Forwarded-For'] = clientIp;
@@ -233,7 +256,7 @@ async function createServer() {
 
     try {
       const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 10000);
+      const timeout = setTimeout(() => controller.abort(), req.path.startsWith('/api/v1/auth/') ? 40000 : 10000);
       const upstream = await fetch(targetUrl, {
         method: req.method,
         headers: forwardHeaders,
@@ -434,6 +457,9 @@ async function createServer() {
         'Disallow: /api/',
         'Disallow: /login',
         'Disallow: /get-started',
+        'Disallow: /forgot-password',
+        'Disallow: /reset-password',
+        'Disallow: /verify-email',
         'Disallow: /privacy',
         'Disallow: /terms',
         '',
@@ -444,6 +470,7 @@ async function createServer() {
 
   // Dynamic XML sitemap (only indexable public clean URLs)
   app.get('/sitemap.xml', (req: Request, res: Response) => {
+    if (classifyRequestHost(req) !== 'marketing') { res.status(404).end(); return; }
     const baseUrl = (process.env.APP_URL || `${req.protocol}://${req.get('host')}`).replace(/\/$/, '');
     const today = new Date().toISOString().split('T')[0];
     const urls = PUBLIC_INDEXABLE_ROUTES.map(
@@ -493,6 +520,9 @@ async function createServer() {
       express.static(distDir, {
         index: false,
         maxAge: '7d',
+        setHeaders: (res, filename) => {
+          if (/(?:sw\.js|registerSW\.js|index\.html)$/.test(filename)) res.setHeader('Cache-Control', 'no-store');
+        },
       })
     );
 
@@ -504,7 +534,8 @@ async function createServer() {
       const cleanPath = req.path.length > 1 ? req.path.replace(/\/+$/, '') : '/';
       const hostKind = classifyRequestHost(req);
       const statusCode = isKnownRouteForHost(hostKind, cleanPath) ? 200 : 404;
-      res.status(statusCode).sendFile(path.join(distDir, 'index.html'));
+      res.status(statusCode).setHeader('Cache-Control', 'no-store');
+      res.sendFile(path.join(distDir, 'index.html'));
     });
   }
 

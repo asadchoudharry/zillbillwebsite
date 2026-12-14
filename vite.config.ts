@@ -47,7 +47,12 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,webp,woff,woff2}'],
+        // Never precache a marketing/app HTML document or serve it as an offline auth fallback.
+        globPatterns: ['**/*.{js,css,ico,png,svg,webp,woff,woff2}'],
+        navigateFallback: undefined,
+        cleanupOutdatedCaches: true,
+        clientsClaim: true,
+        skipWaiting: true,
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         runtimeCaching: [
           {
