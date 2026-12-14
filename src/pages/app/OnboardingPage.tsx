@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { AppShell } from './AppShell';
 import { useAuth } from '@/context/AuthContext';
+import { HostedLoginRedirect } from '@/pages/auth/HostedLoginRedirect';
 import { useFeedback } from '@/components/ui/FeedbackProvider';
 import {
   ApiError,
@@ -33,7 +34,7 @@ const STEP_LABELS = ['Choose Plan', 'Restaurant & Branch', 'Starter Menu', 'Staf
 
 export function OnboardingPage() {
   const navigate = useNavigate();
-  const { session, login } = useAuth();
+  const { session } = useAuth();
   const { toast } = useFeedback();
 
   const [checking, setChecking] = useState(true);
@@ -195,26 +196,7 @@ export function OnboardingPage() {
     );
   }
 
-  if (authRequired) {
-    return (
-      <div className="min-h-screen bg-[#F7F8F3] flex items-center justify-center p-4">
-        <div className="max-w-md w-full rounded-2xl bg-white border border-[#101820]/12 p-8 space-y-5 text-center">
-          <h1 className="text-xl font-bold text-[#101820]">Sign in to set up your restaurant</h1>
-          <p className="text-sm text-[#475569]">
-            Onboarding requires an active Rektrs ID session. Continue to log in and return right here.
-          </p>
-          <button
-            type="button"
-            onClick={() => void login('/onboarding')}
-            className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-[#101820] bg-[#C8F546] hover:bg-[#D4FA63] rounded-lg border border-[#101820]/15 cursor-pointer"
-          >
-            <span>Log in with Rektrs ID</span>
-            <ArrowRight className="w-4 h-4" aria-hidden="true" />
-          </button>
-        </div>
-      </div>
-    );
-  }
+  if (authRequired) return <HostedLoginRedirect />;
 
   if (loadError) {
     return (
@@ -523,7 +505,7 @@ export function OnboardingPage() {
               <div className="space-y-1.5">
                 <h2 className="text-xl font-bold text-[#101820]">Set your branch Staff PIN & launch</h2>
                 <p className="text-sm text-[#475569]">
-                  No password step needed—your account uses Rektrs ID. Cashiers, kitchen staff, and waiters use this 4 to 6 digit numeric PIN on your restaurant subdomain.
+                  Your owner account is separate from staff access. Cashiers, kitchen staff, and waiters use this 4 to 6 digit numeric PIN on your restaurant subdomain.
                 </p>
               </div>
 

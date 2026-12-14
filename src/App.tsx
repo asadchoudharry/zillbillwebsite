@@ -3,7 +3,9 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { SiteLayout } from '@/components/SiteLayout';
 import { FeedbackProvider } from '@/components/ui/FeedbackProvider';
 import { PreviewModeBar } from '@/components/ui/PreviewModeBar';
-import { AuthProvider } from '@/context/AuthContext';
+import { AuthProvider, useAuth } from '@/context/AuthContext';
+import { HostedLoginRedirect } from '@/pages/auth/HostedLoginRedirect';
+import { type ReactNode } from 'react';
 import { useHostContext } from '@/lib/host';
 import HomePage from '@/pages/HomePage';
 
@@ -37,9 +39,7 @@ const PartnersPage = lazy(() => import('@/pages/CompanyPages').then((m) => ({ de
 const SupportPage = lazy(() => import('@/pages/CompanyPages').then((m) => ({ default: m.SupportPage })));
 const PrivacyPage = lazy(() => import('@/pages/CompanyPages').then((m) => ({ default: m.PrivacyPage })));
 const TermsPage = lazy(() => import('@/pages/CompanyPages').then((m) => ({ default: m.TermsPage })));
-const WorkspacePortalPage = lazy(() =>
-  import('@/pages/CompanyPages').then((m) => ({ default: m.WorkspacePortalPage }))
-);
+const HostedAuthPage = lazy(() => import('@/pages/auth/HostedAuthPage'));
 
 /* ── App Host Pages (app.zillbill.com: Auth Callback, Onboarding, Customer Dashboard, Super Admin) ── */
 const AuthCallbackPage = lazy(() =>
@@ -80,6 +80,22 @@ function RouteLoadingFallback() {
   );
 }
 
+function RequireAppSession({ children }: { children: ReactNode }) {
+  const { session, loading, error, refreshSession } = useAuth();
+  if (loading) return <RouteLoadingFallback />;
+  if (error) return (
+    <main className="min-h-screen grid place-items-center p-5 bg-[#F7F8F3]">
+      <section className="max-w-md w-full space-y-4 bg-white border border-[#101820]/10 rounded-xl p-6">
+        <h1 className="text-xl font-bold">Could not check your session</h1>
+        <p role="alert" className="text-sm text-[#475569]">{error}</p>
+        <button className="min-h-11 px-5 rounded-lg bg-[#C8F546] font-semibold" onClick={() => void refreshSession().catch(() => {})}>Retry</button>
+      </section>
+    </main>
+  );
+  if (!session.authenticated) return <HostedLoginRedirect />;
+  return <>{children}</>;
+}
+
 function HostRouter() {
   const host = useHostContext();
 
@@ -88,13 +104,13 @@ function HostRouter() {
       <Suspense fallback={<RouteLoadingFallback />}>
         <Routes>
           <Route path="/" element={<AuthCallbackPage />} />
-          <Route path="/onboarding" element={<OnboardingPage />} />
-          <Route path="/dashboard" element={<CustomerDashboardPage />} />
-          <Route path="/admin" element={<AdminOverviewPage />} />
-          <Route path="/admin/tenants" element={<AdminTenantsPage />} />
-          <Route path="/admin/invoices" element={<AdminInvoicesPage />} />
-          <Route path="/admin/demo-requests" element={<AdminDemoRequestsPage />} />
-          <Route path="/admin/plans" element={<AdminPlansPage />} />
+          <Route path="/onboarding" element={<RequireAppSession><OnboardingPage /></RequireAppSession>} />
+          <Route path="/dashboard" element={<RequireAppSession><CustomerDashboardPage /></RequireAppSession>} />
+          <Route path="/admin" element={<RequireAppSession><AdminOverviewPage /></RequireAppSession>} />
+          <Route path="/admin/tenants" element={<RequireAppSession><AdminTenantsPage /></RequireAppSession>} />
+          <Route path="/admin/invoices" element={<RequireAppSession><AdminInvoicesPage /></RequireAppSession>} />
+          <Route path="/admin/demo-requests" element={<RequireAppSession><AdminDemoRequestsPage /></RequireAppSession>} />
+          <Route path="/admin/plans" element={<RequireAppSession><AdminPlansPage /></RequireAppSession>} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Suspense>
@@ -141,8 +157,11 @@ function HostRouter() {
           <Route path="/support" element={<SupportPage />} />
           <Route path="/privacy" element={<PrivacyPage />} />
           <Route path="/terms" element={<TermsPage />} />
-          <Route path="/login" element={<WorkspacePortalPage mode="login" />} />
-          <Route path="/get-started" element={<WorkspacePortalPage mode="get-started" />} />
+          <Route path="/login" element={<HostedAuthPage key="login" mode="login" />} />
+          <Route path="/get-started" element={<HostedAuthPage key="signup" mode="signup" />} />
+          <Route path="/forgot-password" element={<HostedAuthPage key="forgot" mode="forgot" />} />
+          <Route path="/reset-password" element={<HostedAuthPage key="reset" mode="reset" />} />
+          <Route path="/verify-email" element={<HostedAuthPage key="verify" mode="verify" />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </Suspense>

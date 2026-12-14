@@ -17,6 +17,7 @@ import {
 import { BRAND_ASSETS } from '@/data/assets';
 import { useAuth } from '@/context/AuthContext';
 import { useFeedback } from '@/components/ui/FeedbackProvider';
+import { AccountSecurityNotice } from '@/pages/app/AccountSecurityNotice';
 
 const ADMIN_NAV_ITEMS = [
   { to: '/admin', label: 'Overview', icon: LayoutDashboard },
@@ -41,9 +42,8 @@ export function AdminLayout({ title, subtitle, action, children }: AdminLayoutPr
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const handleLogout = async () => {
-    await logout();
-    toast.info('Signed out of Super Admin.');
-    navigate('/admin', { replace: true });
+    try { await logout(); toast.info('Signed out of Super Admin.'); navigate('/', { replace: true }); }
+    catch (err) { toast.error(err instanceof Error ? err.message : 'Could not log out. Please retry.'); }
   };
 
   if (loading) {
@@ -72,7 +72,7 @@ export function AdminLayout({ title, subtitle, action, children }: AdminLayoutPr
             </div>
             <h1 className="text-2xl font-bold text-[#101820]">Master admin sign-in required</h1>
             <p className="text-sm text-[#475569] leading-relaxed">
-              Sign in with the authorized Zill Bill master admin account via Rektrs ID. You will return directly to this console after authentication.
+              Sign in with the authorized Zill Bill master admin account. You will return directly to this console after authentication.
             </p>
           </div>
           <button
@@ -80,7 +80,7 @@ export function AdminLayout({ title, subtitle, action, children }: AdminLayoutPr
             onClick={() => void login(pathname.startsWith('/admin') ? pathname : '/admin')}
             className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-[#101820] bg-[#C8F546] hover:bg-[#D4FA63] rounded-lg border border-[#101820]/15 transition-colors cursor-pointer"
           >
-            <span>Log in with Rektrs ID</span>
+            <span>Log in to Zill Bill</span>
             <ArrowRight className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
@@ -216,6 +216,7 @@ export function AdminLayout({ title, subtitle, action, children }: AdminLayoutPr
 
         <main className="flex-1 px-4 sm:px-6 lg:px-8 py-6 sm:py-8 max-w-[1320px] w-full mx-auto space-y-6">
           {subtitle && <p className="text-sm text-[#475569]">{subtitle}</p>}
+          <AccountSecurityNotice />
           {children}
         </main>
       </div>

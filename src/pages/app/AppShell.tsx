@@ -5,6 +5,7 @@ import { BRAND_ASSETS } from '@/data/assets';
 import { useAuth } from '@/context/AuthContext';
 import { getMarketingOrigin, setPreviewHost, useHostContext } from '@/lib/host';
 import { useFeedback } from '@/components/ui/FeedbackProvider';
+import { AccountSecurityNotice } from './AccountSecurityNotice';
 
 interface AppShellProps {
   title: string;
@@ -22,9 +23,14 @@ export function AppShell({ title, subtitle, children, hideSidebarNav = false }: 
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const handleLogout = async () => {
-    await logout();
-    toast.info('You have been logged out of Zill Bill.');
-    navigate('/', { replace: true });
+    try {
+      await logout();
+      toast.info('You have been logged out of Zill Bill.');
+      if (host.isProductionDomain) window.location.replace(getMarketingOrigin() + '/login');
+      else { setPreviewHost('marketing'); navigate('/login', { replace: true }); }
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Could not log out. Please retry.');
+    }
   };
 
   const handleBackToMarketing = () => {
@@ -152,6 +158,7 @@ export function AppShell({ title, subtitle, children, hideSidebarNav = false }: 
         </header>
 
         <main className="flex-1 px-4 sm:px-6 lg:px-8 py-6 sm:py-8 max-w-[1200px] w-full mx-auto">
+          <AccountSecurityNotice />
           {children}
         </main>
       </div>

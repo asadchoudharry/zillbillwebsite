@@ -413,9 +413,9 @@ export const ROUTE_REGISTRY: RouteSEO[] = [
   },
   {
     path: '/login',
-    title: 'Log In to Zill Bill Workspace | Rektrs ID Portal',
+    title: 'Log in to Zill Bill',
     description:
-      'Authorized entry point for restaurant owners, managers, and administrators accessing their Zill Bill workspace via Rektrs ID.',
+      'Secure access to your Zill Bill restaurant workspace.',
     indexable: false,
     breadcrumbLabel: 'Log in',
     parentPath: '/',
@@ -424,11 +424,14 @@ export const ROUTE_REGISTRY: RouteSEO[] = [
     path: '/get-started',
     title: 'Get Started — Workspace Onboarding & Access | Zill Bill',
     description:
-      'Begin your Zill Bill restaurant setup by requesting workspace onboarding or connecting to your Rektrs ID account.',
+      'Create your Zill Bill account and begin restaurant onboarding.',
     indexable: false,
     breadcrumbLabel: 'Get Started',
     parentPath: '/',
   },
+  { path: '/forgot-password', title: 'Forgot password | Zill Bill', description: 'Request a password reset link.', indexable: false, breadcrumbLabel: 'Forgot password', parentPath: '/login' },
+  { path: '/reset-password', title: 'Reset password | Zill Bill', description: 'Choose a new password.', indexable: false, breadcrumbLabel: 'Reset password', parentPath: '/login' },
+  { path: '/verify-email', title: 'Verify email | Zill Bill', description: 'Confirm your email address.', indexable: false, breadcrumbLabel: 'Verify email', parentPath: '/login' },
 ];
 
 export const ROUTE_MAP: Record<string, RouteSEO> = Object.fromEntries(

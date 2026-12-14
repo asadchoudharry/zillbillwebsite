@@ -1,4 +1,5 @@
-import { getAppHostOrigin, getEngineOrigin, getHostContext } from './host';
+import { getAppHostOrigin, getEngineOrigin, getHostContext, getMarketingOrigin } from './host';
+import { appReturnPath } from './auth-routing';
 
 export const KEYCLOAK_ISSUER = 'https://login.rektrs.com/realms/zillbill';
 export const KEYCLOAK_CLIENT_ID = 'zillbill-engine';
@@ -17,6 +18,10 @@ export interface AuthSession {
   name?: string;
   master_admin?: boolean;
   expires_at?: string;
+  email_verified?: boolean;
+  has_password?: boolean;
+  verification_email_sent?: boolean;
+  identity_status_unavailable?: boolean;
 }
 
 function bytesToBase64Url(bytes: Uint8Array): string {
@@ -159,9 +164,8 @@ export async function buildKeycloakUrl(flow: 'login' | 'signup', returnTo?: stri
   storePkceValue(PKCE_STORAGE_KEYS.state, state);
   storePkceValue(PKCE_STORAGE_KEYS.nonce, nonce);
 
-  if (returnTo) {
-    saveReturnTo(returnTo);
-  }
+  clearPkceValue(PKCE_STORAGE_KEYS.returnTo);
+  if (returnTo) saveReturnTo(appReturnPath(returnTo));
 
   const endpoint = flow === 'signup' ? 'registrations' : 'auth';
   const params = new URLSearchParams({
@@ -202,7 +206,7 @@ export async function fetchSessionMe(): Promise<AuthSession> {
     if (ctx.previewPersona === 'master_admin') {
       return {
         authenticated: true,
-        email: 'admin@rektrs.com',
+        email: 'asadchoudhary@rektrs.com',
         name: 'Zill Bill Master Admin',
         master_admin: true,
         expires_at: new Date(Date.now() + 7 * 3600 * 1000).toISOString(),
@@ -218,20 +222,12 @@ export async function fetchSessionMe(): Promise<AuthSession> {
   }
 
   const { url, credentials } = getAuthEndpoint('/api/v1/auth/me');
-  try {
-    const res = await fetch(url, {
-      method: 'GET',
-      credentials,
-      headers: { Accept: 'application/json' },
-    });
-    if (!res.ok) {
-      return { authenticated: false };
-    }
-    const data = (await res.json()) as AuthSession;
-    return data.authenticated ? data : { authenticated: false };
-  } catch {
-    return { authenticated: false };
-  }
+  const res = await fetch(url, { credentials, cache: 'no-store', headers: { Accept: 'application/json' } });
+  if (res.status === 401) return { authenticated: false };
+  if (!res.ok) throw new Error('Unable to check your Zill Bill session. Please retry.');
+  const data = (await res.json()) as AuthSession;
+  if (data.authenticated !== true) throw new Error('Unexpected session response. Please retry.');
+  return data;
 }
 
 export async function exchangeAuthCallback(code: string, state: string): Promise<AuthSession> {
@@ -278,14 +274,31 @@ export async function logoutSession(): Promise<void> {
   if (!ctx.isProductionDomain && ctx.previewEnabled) {
     return;
   }
-  const { url, credentials } = getAuthEndpoint('/api/v1/auth/logout');
-  try {
-    await fetch(url, {
-      method: 'POST',
-      credentials,
-      headers: { Accept: 'application/json' },
-    });
-  } catch {
-    // Best-effort clear even if network drops
+  await hostedAuthRequest<{ authenticated: boolean }>('logout', {});
+}
+
+export type AuthMode = { mode: 'own' | 'both' | 'keycloak'; turnstile_site_key?: string };
+export async function hostedAuthRequest<T>(action: string, body?: unknown): Promise<T> {
+  const { url, credentials } = getAuthEndpoint('/api/v1/auth/' + action);
+  const res = await fetch(url, {
+    method: body === undefined ? 'GET' : 'POST',
+    credentials,
+    cache: 'no-store',
+    headers: { Accept: 'application/json', ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  const data = await res.json().catch(() => null) as (T & { error?: string }) | null;
+  if (!res.ok || data === null) {
+    throw new Error(data?.error || 'Zill Bill could not complete your request. Please retry.');
   }
+  return data;
+}
+export function getAuthMode(): Promise<AuthMode> {
+  const ctx = getHostContext();
+  if (!ctx.isProductionDomain && ctx.previewEnabled) return Promise.resolve({ mode: 'both' });
+  return hostedAuthRequest<AuthMode>('mode');
+}
+export function hostedLoginURL(returnTo?: string): string {
+  const path = appReturnPath(returnTo);
+  return getMarketingOrigin() + '/login' + (path ? '?returnTo=' + encodeURIComponent(path) : '');
 }

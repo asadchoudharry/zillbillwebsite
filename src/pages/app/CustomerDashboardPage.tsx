@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   AlertCircle,
-  ArrowRight,
   BarChart3,
   Check,
   ChefHat,
@@ -14,7 +13,7 @@ import {
   Smartphone,
 } from 'lucide-react';
 import { AppShell } from './AppShell';
-import { useAuth } from '@/context/AuthContext';
+import { HostedLoginRedirect } from '@/pages/auth/HostedLoginRedirect';
 import { useFeedback } from '@/components/ui/FeedbackProvider';
 import { ApiError, getDashboard, type DashboardResponse, type DashboardSurface } from '@/lib/api';
 import { setPreviewHost, useHostContext } from '@/lib/host';
@@ -68,7 +67,6 @@ function getInvoiceStatusTone(status?: string): { label: string; colorClass: str
 export function CustomerDashboardPage() {
   const navigate = useNavigate();
   const host = useHostContext();
-  const { login } = useAuth();
   const { toast } = useFeedback();
 
   const [data, setData] = useState<DashboardResponse | null>(null);
@@ -136,26 +134,7 @@ export function CustomerDashboardPage() {
     navigate('/');
   };
 
-  if (authRequired) {
-    return (
-      <div className="min-h-screen bg-[#F7F8F3] flex items-center justify-center p-4">
-        <div className="max-w-md w-full rounded-2xl bg-white border border-[#101820]/12 p-8 space-y-5 text-center">
-          <h1 className="text-xl font-bold text-[#101820]">Log in to open your dashboard</h1>
-          <p className="text-sm text-[#475569]">
-            Sign in through Rektrs ID to view your restaurant plan, invoice status, and branch app links.
-          </p>
-          <button
-            type="button"
-            onClick={() => void login('/dashboard')}
-            className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-[#101820] bg-[#C8F546] hover:bg-[#D4FA63] rounded-lg border border-[#101820]/15 cursor-pointer"
-          >
-            <span>Log in with Rektrs ID</span>
-            <ArrowRight className="w-4 h-4" aria-hidden="true" />
-          </button>
-        </div>
-      </div>
-    );
-  }
+  if (authRequired) return <HostedLoginRedirect />;
 
   return (
     <AppShell

@@ -1,12 +1,9 @@
-import { useEffect, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowRight, Check, ExternalLink, Loader2 } from 'lucide-react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { ArrowRight, Check } from 'lucide-react';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { InquiryForm } from '@/components/InquiryForm';
 import { ConversionPanel } from '@/components/ConversionPanel';
 import { SITE_META } from '@/data/routes';
-import { redirectToKeycloak } from '@/lib/auth';
-import { setPreviewHost, setPreviewPersona, useHostContext } from '@/lib/host';
 
 export function AboutPage() {
   return (
@@ -274,65 +271,6 @@ export function TermsPage() {
           <p>
             <strong>Intellectual Property:</strong> All Zill Bill trademarks, logos, software interfaces, and documentation displayed on this website are the exclusive property of {SITE_META.companyLegal}. Unauthorized reproduction or redistribution is prohibited.
           </p>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-export function WorkspacePortalPage({ mode }: { mode: 'login' | 'get-started' }) {
-  const host = useHostContext();
-  const navigate = useNavigate();
-  const [error, setError] = useState<string | null>(null);
-  const isLogin = mode === 'login';
-
-  useEffect(() => {
-    let active = true;
-    const go = async () => {
-      if (!host.isProductionDomain && host.previewEnabled) {
-        setPreviewHost('app');
-        setPreviewPersona(isLogin ? 'onboarded_customer' : 'new_customer');
-        navigate(isLogin ? '/dashboard' : '/onboarding', { replace: true });
-        return;
-      }
-      try {
-        await redirectToKeycloak(isLogin ? 'login' : 'signup');
-      } catch (err) {
-        if (active) {
-          setError(err instanceof Error ? err.message : 'Unable to start Rektrs ID redirect.');
-        }
-      }
-    };
-    void go();
-    return () => {
-      active = false;
-    };
-  }, [host.isProductionDomain, host.previewEnabled, isLogin, navigate]);
-
-  return (
-    <section className="pt-14 pb-24 bg-[#F7F8F3]">
-      <div className="zb-container max-w-xl">
-        <div className="rounded-2xl bg-white border border-[#101820]/12 p-8 text-center space-y-5">
-          <div className="w-11 h-11 rounded-xl bg-[#101820] text-[#C8F546] flex items-center justify-center mx-auto">
-            <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
-          </div>
-          <div className="space-y-2">
-            <h1 className="text-xl font-bold text-[#101820]">
-              {isLogin ? 'Redirecting to Rektrs ID Log in…' : 'Redirecting to Rektrs ID Free Trial Signup…'}
-            </h1>
-            <p className="text-sm text-[#475569]">
-              Securing your PKCE session with login.rektrs.com. No website password is ever collected here.
-            </p>
-          </div>
-          {error && <p className="text-xs text-red-600">{error}</p>}
-          <button
-            type="button"
-            onClick={() => void redirectToKeycloak(isLogin ? 'login' : 'signup')}
-            className="min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold text-[#101820] bg-[#C8F546] hover:bg-[#D4FA63] rounded-lg border border-[#101820]/15 cursor-pointer"
-          >
-            <span>{isLogin ? 'Continue to Log in' : 'Continue to Start Free Trial'}</span>
-            <ExternalLink className="w-4 h-4" aria-hidden="true" />
-          </button>
         </div>
       </div>
     </section>
