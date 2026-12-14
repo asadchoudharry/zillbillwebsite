@@ -66,25 +66,83 @@ export function sanitizeReturnTo(raw: string | null | undefined): string | null 
   return null;
 }
 
-export function saveReturnTo(target: string | null | undefined) {
-  const safe = sanitizeReturnTo(target);
-  if (!safe || typeof window === 'undefined') return;
+/*
+ * PKCE handoff across hosts: login may start on zillbill.com while the
+ * Keycloak callback lands on app.zillbill.com — sessionStorage is per-origin,
+ * so the one-time verifier/state/nonce/returnTo are also kept in short-lived
+ * (10 min) Secure cookies scoped to .zillbill.com, and cleared on callback.
+ */
+const PKCE_COOKIE_MAX_AGE = 600;
+
+function setPkceCookie(key: string, value: string) {
+  if (typeof document === 'undefined') return;
+  const host = window.location.hostname.toLowerCase();
+  const domain = host === 'zillbill.com' || host.endsWith('.zillbill.com') ? '; Domain=.zillbill.com' : '';
+  document.cookie = `${key}=${encodeURIComponent(value)}; Path=/; Max-Age=${PKCE_COOKIE_MAX_AGE}; SameSite=Lax; Secure${domain}`;
+}
+
+function getPkceCookie(key: string): string | null {
+  if (typeof document === 'undefined') return null;
+  const prefix = `${key}=`;
+  for (const part of document.cookie.split(';')) {
+    const trimmed = part.trim();
+    if (trimmed.startsWith(prefix)) {
+      try {
+        return decodeURIComponent(trimmed.slice(prefix.length));
+      } catch {
+        return null;
+      }
+    }
+  }
+  return null;
+}
+
+function clearPkceCookie(key: string) {
+  if (typeof document === 'undefined') return;
+  const host = window.location.hostname.toLowerCase();
+  const domain = host === 'zillbill.com' || host.endsWith('.zillbill.com') ? '; Domain=.zillbill.com' : '';
+  document.cookie = `${key}=; Path=/; Max-Age=0; SameSite=Lax; Secure${domain}`;
+}
+
+function storePkceValue(key: string, value: string) {
   try {
-    window.sessionStorage.setItem(PKCE_STORAGE_KEYS.returnTo, safe);
+    window.sessionStorage.setItem(key, value);
+  } catch {
+    // Ignore storage restriction; cookie below is the cross-host copy
+  }
+  setPkceCookie(key, value);
+}
+
+function readPkceValue(key: string): string | null {
+  try {
+    const fromStorage = window.sessionStorage.getItem(key);
+    if (fromStorage) return fromStorage;
+  } catch {
+    // Fall through to cookie
+  }
+  return getPkceCookie(key);
+}
+
+function clearPkceValue(key: string) {
+  try {
+    window.sessionStorage.removeItem(key);
   } catch {
     // Ignore storage restriction
   }
+  clearPkceCookie(key);
+}
+
+export function saveReturnTo(target: string | null | undefined) {
+  const safe = sanitizeReturnTo(target);
+  if (!safe || typeof window === 'undefined') return;
+  storePkceValue(PKCE_STORAGE_KEYS.returnTo, safe);
 }
 
 export function consumeReturnTo(): string | null {
   if (typeof window === 'undefined') return null;
-  try {
-    const raw = window.sessionStorage.getItem(PKCE_STORAGE_KEYS.returnTo);
-    window.sessionStorage.removeItem(PKCE_STORAGE_KEYS.returnTo);
-    return sanitizeReturnTo(raw);
-  } catch {
-    return null;
-  }
+  const raw = readPkceValue(PKCE_STORAGE_KEYS.returnTo);
+  clearPkceValue(PKCE_STORAGE_KEYS.returnTo);
+  return sanitizeReturnTo(raw);
 }
 
 /**
@@ -97,9 +155,9 @@ export async function buildKeycloakUrl(flow: 'login' | 'signup', returnTo?: stri
   const state = generateRandomBase64Url(24);
   const nonce = generateRandomBase64Url(24);
 
-  window.sessionStorage.setItem(PKCE_STORAGE_KEYS.verifier, verifier);
-  window.sessionStorage.setItem(PKCE_STORAGE_KEYS.state, state);
-  window.sessionStorage.setItem(PKCE_STORAGE_KEYS.nonce, nonce);
+  storePkceValue(PKCE_STORAGE_KEYS.verifier, verifier);
+  storePkceValue(PKCE_STORAGE_KEYS.state, state);
+  storePkceValue(PKCE_STORAGE_KEYS.nonce, nonce);
 
   if (returnTo) {
     saveReturnTo(returnTo);
@@ -177,14 +235,14 @@ export async function fetchSessionMe(): Promise<AuthSession> {
 }
 
 export async function exchangeAuthCallback(code: string, state: string): Promise<AuthSession> {
-  const expectedState = window.sessionStorage.getItem(PKCE_STORAGE_KEYS.state);
-  const verifier = window.sessionStorage.getItem(PKCE_STORAGE_KEYS.verifier);
-  const nonce = window.sessionStorage.getItem(PKCE_STORAGE_KEYS.nonce);
+  const expectedState = readPkceValue(PKCE_STORAGE_KEYS.state);
+  const verifier = readPkceValue(PKCE_STORAGE_KEYS.verifier);
+  const nonce = readPkceValue(PKCE_STORAGE_KEYS.nonce);
 
-  // Immediately clear one-time PKCE secrets from sessionStorage
-  window.sessionStorage.removeItem(PKCE_STORAGE_KEYS.state);
-  window.sessionStorage.removeItem(PKCE_STORAGE_KEYS.verifier);
-  window.sessionStorage.removeItem(PKCE_STORAGE_KEYS.nonce);
+  // Immediately clear one-time PKCE secrets from storage and cookies
+  clearPkceValue(PKCE_STORAGE_KEYS.state);
+  clearPkceValue(PKCE_STORAGE_KEYS.verifier);
+  clearPkceValue(PKCE_STORAGE_KEYS.nonce);
 
   if (!expectedState || expectedState !== state) {
     throw new Error('Authentication state verification failed. Please sign in again.');
