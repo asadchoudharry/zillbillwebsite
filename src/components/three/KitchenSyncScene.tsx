@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { ChevronDown, ChevronUp } from 'lucide-react';
+import { ChevronDown, ChevronUp, MapPin } from 'lucide-react';
 import {
   applyStudioEnvironment,
   createContactShadowMesh,
@@ -15,6 +15,13 @@ import {
   scheduleAfterDraw,
 } from './threeEngine';
 import { createKdsScreenTexture } from './screenTextures';
+import {
+  HotspotOverlay,
+  projectHotspotsToContainer,
+  syncHotspotPinDom,
+  type ProjectedHotspot,
+  type SceneHotspotDef,
+} from './HotspotOverlay';
 import { ProductVisual } from '@/components/ProductVisual';
 
 type StationView = 'pass' | 'grill' | 'fryer' | 'expo';
@@ -54,6 +61,45 @@ const _targetGoal = new THREE.Vector3();
 const _pt = new THREE.Vector3();
 const _dummy = new THREE.Object3D();
 
+const KITCHEN_HOTSPOTS: SceneHotspotDef<StationView>[] = [
+  {
+    id: 'st-grill',
+    index: 1,
+    label: 'Grill & Tandoor',
+    headline: 'Station 01–02 · Mains & Bilingual Modifiers',
+    specSummary:
+      'Long-cook mains fire immediately with high-contrast English/Urdu spice and allergy callouts readable across hot kitchens.',
+    worldPosition: [-1.45, 1.98, -0.18],
+    preset: 'grill',
+    ctaLabel: 'Test Live KDS',
+    ctaTo: '/live-sandbox',
+  },
+  {
+    id: 'st-fryer',
+    index: 2,
+    label: 'Fryer Auto-Sync',
+    headline: 'Station 03 · Smart Prep-Time Hold & Fire',
+    specSummary:
+      'Fast sides hold automatically until mains reach their finish window so fries and mains arrive hot together.',
+    worldPosition: [0.62, 1.98, -0.18],
+    preset: 'fryer',
+    ctaLabel: 'Explore Kitchen',
+    ctaTo: '/products/kitchen',
+  },
+  {
+    id: 'st-expo',
+    index: 3,
+    label: 'Expo Pass',
+    headline: 'Station 04 · Final Bagging & Waiter Alert',
+    specSummary:
+      'Expo checks off every item on one consolidated ticket and alerts the assigned waiter or rider the instant the tray is ready.',
+    worldPosition: [1.85, 1.98, -0.18],
+    preset: 'expo',
+    ctaLabel: 'Try Live Sandbox',
+    ctaTo: '/live-sandbox',
+  },
+];
+
 export default function KitchenSyncScene({
   heightClass = 'h-[400px] sm:h-[470px] lg:h-[510px]',
 }: {
@@ -65,12 +111,17 @@ export default function KitchenSyncScene({
   const [contextLost, setContextLost] = useState(false);
   const [station, setStation] = useState<StationView>('pass');
   const [dockOpen, setDockOpen] = useState(true);
+  const [showHotspots, setShowHotspots] = useState(true);
+  const [activeHotspotId, setActiveHotspotId] = useState<string | null>(null);
+  const projectedRef = useRef<Record<string, ProjectedHotspot>>({});
+  const pinElementsRef = useRef<Record<string, HTMLButtonElement | null>>({});
 
   const stateRef = useRef({
     station: 'pass' as StationView,
     camDirty: false,
     userInteracting: false,
     isVisible: true,
+    showHotspots: true,
   });
 
   useEffect(() => {
@@ -78,6 +129,10 @@ export default function KitchenSyncScene({
     stateRef.current.camDirty = true;
     stateRef.current.userInteracting = false;
   }, [station]);
+
+  useEffect(() => {
+    stateRef.current.showHotspots = showHotspots;
+  }, [showHotspots]);
 
   useEffect(() => {
     const mount = mountRef.current;
@@ -375,6 +430,17 @@ export default function KitchenSyncScene({
       controls.update();
       renderer.render(scene, camera);
 
+      if (stateRef.current.showHotspots) {
+        projectHotspotsToContainer(
+          KITCHEN_HOTSPOTS,
+          camera,
+          mount.clientWidth || width,
+          mount.clientHeight || height,
+          projectedRef.current
+        );
+        syncHotspotPinDom(projectedRef.current, pinElementsRef.current);
+      }
+
       if (isSoftwareGl) {
         cancelAfterDraw = scheduleAfterDraw(renderer, animate, 80);
       } else {
@@ -423,6 +489,21 @@ export default function KitchenSyncScene({
         </div>
       </div>
 
+      <HotspotOverlay
+        hotspots={KITCHEN_HOTSPOTS}
+        projectedRef={projectedRef}
+        pinElementsRef={pinElementsRef}
+        activeHotspotId={activeHotspotId}
+        showHotspots={showHotspots}
+        dockOpen={dockOpen}
+        darkSurface
+        onSelectHotspot={(h) => {
+          setActiveHotspotId(h.id);
+          setStation(h.preset);
+        }}
+        onCloseInspector={() => setActiveHotspotId(null)}
+      />
+
       {/* Collapsible Bottom Control Dock */}
       <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 w-[min(880px,94%)] flex flex-col items-center pointer-events-none">
         <button
@@ -465,9 +546,29 @@ export default function KitchenSyncScene({
                   </button>
                 ))}
               </div>
-              <span className="text-[11px] font-mono-tabular text-[#C8F546] whitespace-nowrap">
-                Drag to Orbit 360°
-              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  aria-pressed={showHotspots}
+                  onClick={() => {
+                    setShowHotspots((prev) => {
+                      if (prev) setActiveHotspotId(null);
+                      return !prev;
+                    });
+                  }}
+                  className={`inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold rounded-md border transition-colors cursor-pointer whitespace-nowrap ${
+                    showHotspots
+                      ? 'bg-[#C8F546]/15 text-[#C8F546] border-[#C8F546]/40'
+                      : 'text-slate-400 border-white/15 hover:text-white'
+                  }`}
+                >
+                  <MapPin className="w-3 h-3" aria-hidden="true" />
+                  <span>Pins</span>
+                </button>
+                <span className="text-[11px] font-mono-tabular text-[#C8F546] whitespace-nowrap">
+                  Drag to Orbit 360°
+                </span>
+              </div>
             </div>
             <p className="text-xs text-slate-300 leading-relaxed">{STATION_VIEWS[station].caption}</p>
           </div>

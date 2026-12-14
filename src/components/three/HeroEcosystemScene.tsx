@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { ChevronDown, ChevronUp, RotateCcw } from 'lucide-react';
+import { ChevronDown, ChevronUp, MapPin, RotateCcw } from 'lucide-react';
 import {
   applyStudioEnvironment,
   createContactShadowMesh,
@@ -21,6 +21,13 @@ import {
   createThermalReceiptTexture,
   createWaiterPhoneTexture,
 } from './screenTextures';
+import {
+  HotspotOverlay,
+  projectHotspotsToContainer,
+  syncHotspotPinDom,
+  type ProjectedHotspot,
+  type SceneHotspotDef,
+} from './HotspotOverlay';
 import { ProductVisual } from '@/components/ProductVisual';
 
 export type CameraPresetId = 'overview' | 'pos' | 'kds' | 'printer' | 'mobile';
@@ -78,6 +85,57 @@ const _targetLookAt = new THREE.Vector3();
 const _packetPos = new THREE.Vector3();
 const _dummy = new THREE.Object3D();
 
+const HERO_HOTSPOTS: SceneHotspotDef<CameraPresetId>[] = [
+  {
+    id: 'pos-terminal',
+    index: 1,
+    label: 'Counter POS',
+    headline: 'Daylight Touch POS + Rear Guest Display',
+    specSummary:
+      'Dual-screen counter till with sub-second modifier entry, blind Close-Z shifts, NFC/EMV card sidecar, and local LAN offline continuity.',
+    worldPosition: [-0.22, 1.72, 0.2],
+    preset: 'pos',
+    ctaLabel: 'Try Live POS',
+    ctaTo: '/live-sandbox',
+  },
+  {
+    id: 'kds-display',
+    index: 2,
+    label: 'Kitchen KDS',
+    headline: 'High-Contrast Dark-Mode Kitchen Pass',
+    specSummary:
+      'Station-routed Grill, Tandoor, Fryer, and Expo monitors with prep-time firing, All-Day counters, and zero-paper order bump.',
+    worldPosition: [1.58, 2.22, -0.78],
+    preset: 'kds',
+    ctaLabel: 'Explore Kitchen',
+    ctaTo: '/products/kitchen',
+  },
+  {
+    id: 'thermal-printer',
+    index: 3,
+    label: '80mm Fiscal Printer',
+    headline: 'ESC/POS Thermal Receipts & Fiscal QR',
+    specSummary:
+      'Direct 58/80mm thermal output with automated PRA/FBR and GCC ZATCA tax invoice codes and instant cash-drawer kick.',
+    worldPosition: [-1.85, 1.24, 0.3],
+    preset: 'printer',
+    ctaLabel: 'Hardware Specs',
+    ctaTo: '/hardware',
+  },
+  {
+    id: 'waiter-handheld',
+    index: 4,
+    label: 'Waiter App',
+    headline: 'Tableside Mobile Ordering & Sync',
+    specSummary:
+      'Waiters capture tableside modifiers, course firing, and split checks directly from Android or iOS handhelds synced to the floor plan.',
+    worldPosition: [1.28, 1.0, 0.82],
+    preset: 'mobile',
+    ctaLabel: 'Explore Connect',
+    ctaTo: '/products/connect',
+  },
+];
+
 export default function HeroEcosystemScene({
   theme = 'light',
   initialPreset = 'overview',
@@ -92,7 +150,11 @@ export default function HeroEcosystemScene({
   const [finish, setFinish] = useState<HardwareFinishId>('midnight');
   const [explode, setExplode] = useState<number>(0);
   const [dockOpen, setDockOpen] = useState<boolean>(!compact);
+  const [showHotspots, setShowHotspots] = useState<boolean>(true);
+  const [activeHotspotId, setActiveHotspotId] = useState<string | null>(null);
   const [contextLost, setContextLost] = useState(false);
+  const projectedRef = useRef<Record<string, ProjectedHotspot>>({});
+  const pinElementsRef = useRef<Record<string, HTMLButtonElement | null>>({});
 
   // Mutable state bridge so React UI never tears down WebGL
   const stateRef = useRef({
@@ -103,7 +165,12 @@ export default function HeroEcosystemScene({
     explode: 0,
     isVisible: true,
     userInteracting: false,
+    showHotspots: true,
   });
+
+  useEffect(() => {
+    stateRef.current.showHotspots = showHotspots;
+  }, [showHotspots]);
 
   useEffect(() => {
     stateRef.current.preset = preset;
@@ -776,6 +843,23 @@ export default function HeroEcosystemScene({
       controls.update();
       renderer.render(scene, camera);
 
+      if (stateRef.current.showHotspots) {
+        projectHotspotsToContainer(
+          HERO_HOTSPOTS,
+          camera,
+          mount.clientWidth || width,
+          mount.clientHeight || height,
+          projectedRef.current,
+          (h) => {
+            if (h.id === 'kds-display') return [0, currentExplode * 0.28, 0];
+            if (h.id === 'thermal-printer') return [0, currentExplode * 0.34, 0];
+            if (h.id === 'waiter-handheld') return [0, currentExplode * 0.24, 0];
+            return [0, currentExplode * 0.14, 0];
+          }
+        );
+        syncHotspotPinDom(projectedRef.current, pinElementsRef.current);
+      }
+
       if (isSoftwareGl) {
         cancelAfterDraw = scheduleAfterDraw(renderer, animate, 80);
       } else {
@@ -837,6 +921,22 @@ export default function HeroEcosystemScene({
           {badgeText}
         </div>
       </div>
+
+      {/* Projected 3D Feature Hotspots + Docked Spec Strip */}
+      <HotspotOverlay
+        hotspots={HERO_HOTSPOTS}
+        projectedRef={projectedRef}
+        pinElementsRef={pinElementsRef}
+        activeHotspotId={activeHotspotId}
+        showHotspots={showHotspots}
+        dockOpen={dockOpen}
+        darkSurface={isDark}
+        onSelectHotspot={(h) => {
+          setActiveHotspotId(h.id);
+          setPreset(h.preset);
+        }}
+        onCloseInspector={() => setActiveHotspotId(null)}
+      />
 
       {/* Collapsible Bottom Control Dock (Zero Mid-Screen Occlusion, No Backdrop Blur) */}
       <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 w-[min(920px,94%)] flex flex-col items-center pointer-events-none">
@@ -915,6 +1015,26 @@ export default function HeroEcosystemScene({
                 />
               </label>
 
+              {/* Hotspots Toggle */}
+              <button
+                type="button"
+                aria-pressed={showHotspots}
+                onClick={() => {
+                  setShowHotspots((prev) => {
+                    if (prev) setActiveHotspotId(null);
+                    return !prev;
+                  });
+                }}
+                className={`inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold rounded-md border transition-colors cursor-pointer whitespace-nowrap ${
+                  showHotspots
+                    ? 'bg-[#C8F546]/15 text-[#C8F546] border-[#C8F546]/40'
+                    : 'text-slate-400 border-white/15 hover:text-white'
+                }`}
+              >
+                <MapPin className="w-3 h-3" aria-hidden="true" />
+                <span>Pins</span>
+              </button>
+
               {/* Reset */}
               <button
                 type="button"
@@ -922,6 +1042,7 @@ export default function HeroEcosystemScene({
                   setPreset('overview');
                   setExplode(0);
                   setFinish('midnight');
+                  setActiveHotspotId(null);
                   stateRef.current.preset = 'overview';
                   stateRef.current.presetDirty = true;
                   stateRef.current.userInteracting = false;

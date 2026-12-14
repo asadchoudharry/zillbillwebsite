@@ -1,7 +1,10 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowRight } from 'lucide-react';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { ProductVisual } from '@/components/ProductVisual';
 import { ConversionPanel } from '@/components/ConversionPanel';
+import { PosKdsSandbox } from '@/components/PosKdsSandbox';
 import {
   EnterpriseNetworkStage,
   HeroEcosystemStage,
@@ -9,7 +12,14 @@ import {
   ModularStackStage,
 } from '@/components/three/SceneStage';
 
-type TourCategory = '3d-studio' | 'pos' | 'kitchen-floor' | 'checkout-finance' | 'mobile' | 'enterprise';
+type TourCategory =
+  | '3d-studio'
+  | 'live-sandbox'
+  | 'pos'
+  | 'kitchen-floor'
+  | 'checkout-finance'
+  | 'mobile'
+  | 'enterprise';
 type StudioSceneKey = 'hardware' | 'architecture' | 'kitchen' | 'enterprise';
 
 const STUDIO_SCENES: { key: StudioSceneKey; label: string; summary: string }[] = [
@@ -36,7 +46,7 @@ const STUDIO_SCENES: { key: StudioSceneKey; label: string; summary: string }[] =
 ];
 
 const TOUR_GROUPS: Record<
-  Exclude<TourCategory, '3d-studio'>,
+  Exclude<TourCategory, '3d-studio' | 'live-sandbox'>,
   {
     label: string;
     description: string;
@@ -103,7 +113,7 @@ const TOUR_GROUPS: Record<
 export default function ProductToursPage() {
   const [category, setCategory] = useState<TourCategory>('3d-studio');
   const [studioScene, setStudioScene] = useState<StudioSceneKey>('hardware');
-  const activeGroup = category === '3d-studio' ? null : TOUR_GROUPS[category];
+  const activeGroup = category === '3d-studio' || category === 'live-sandbox' ? null : TOUR_GROUPS[category];
   const activeStudio = STUDIO_SCENES.find((s) => s.key === studioScene) ?? STUDIO_SCENES[0];
 
   return (
@@ -139,7 +149,20 @@ export default function ProductToursPage() {
             >
               Interactive 3D Studio
             </button>
-            {(Object.keys(TOUR_GROUPS) as Exclude<TourCategory, '3d-studio'>[]).map((key) => (
+            <button
+              type="button"
+              role="tab"
+              aria-selected={category === 'live-sandbox'}
+              onClick={() => setCategory('live-sandbox')}
+              className={`px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
+                category === 'live-sandbox'
+                  ? 'bg-[#101820] text-[#C8F546]'
+                  : 'bg-[#F7F8F3] text-[#475569] hover:text-[#101820] border border-[#101820]/10'
+              }`}
+            >
+              Live POS & KDS Sandbox
+            </button>
+            {(Object.keys(TOUR_GROUPS) as Exclude<TourCategory, '3d-studio' | 'live-sandbox'>[]).map((key) => (
               <button
                 key={key}
                 type="button"
@@ -157,7 +180,23 @@ export default function ProductToursPage() {
             ))}
           </div>
 
-          {category === '3d-studio' ? (
+          {category === 'live-sandbox' ? (
+            <div className="space-y-6">
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <p className="text-sm sm:text-base text-[#475569] max-w-2xl">
+                  Punch real counter orders, fire them directly to the dark Kitchen Display board, bump tickets through prep stages, and generate an 80mm fiscal receipt with regional tax toggles.
+                </p>
+                <Link
+                  to="/live-sandbox"
+                  className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#101820] hover:underline whitespace-nowrap"
+                >
+                  <span>Open Full-Screen Sandbox</span>
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </Link>
+              </div>
+              <PosKdsSandbox compact />
+            </div>
+          ) : category === '3d-studio' ? (
             <div className="space-y-6">
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <p className="text-sm sm:text-base text-[#475569] max-w-2xl">{activeStudio.summary}</p>

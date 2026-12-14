@@ -1,23 +1,12 @@
-import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowRight, Check, ExternalLink, Lock, ShieldCheck } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { ArrowRight, Check, ExternalLink, Loader2 } from 'lucide-react';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { InquiryForm } from '@/components/InquiryForm';
 import { ConversionPanel } from '@/components/ConversionPanel';
 import { SITE_META } from '@/data/routes';
-
-function getSafeExternalAppUrl(): string | null {
-  const raw = import.meta.env.VITE_REKTRS_APP_URL as string | undefined;
-  if (!raw || !raw.trim()) return null;
-  try {
-    const parsed = new URL(raw.trim());
-    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
-      return parsed.toString();
-    }
-    return null;
-  } catch {
-    return null;
-  }
-}
+import { redirectToKeycloak } from '@/lib/auth';
+import { setPreviewHost, setPreviewPersona, useHostContext } from '@/lib/host';
 
 export function AboutPage() {
   return (
@@ -292,77 +281,58 @@ export function TermsPage() {
 }
 
 export function WorkspacePortalPage({ mode }: { mode: 'login' | 'get-started' }) {
-  const externalAppUrl = getSafeExternalAppUrl();
+  const host = useHostContext();
+  const navigate = useNavigate();
+  const [error, setError] = useState<string | null>(null);
   const isLogin = mode === 'login';
 
+  useEffect(() => {
+    let active = true;
+    const go = async () => {
+      if (!host.isProductionDomain && host.previewEnabled) {
+        setPreviewHost('app');
+        setPreviewPersona(isLogin ? 'onboarded_customer' : 'new_customer');
+        navigate(isLogin ? '/dashboard' : '/onboarding', { replace: true });
+        return;
+      }
+      try {
+        await redirectToKeycloak(isLogin ? 'login' : 'signup');
+      } catch (err) {
+        if (active) {
+          setError(err instanceof Error ? err.message : 'Unable to start Rektrs ID redirect.');
+        }
+      }
+    };
+    void go();
+    return () => {
+      active = false;
+    };
+  }, [host.isProductionDomain, host.previewEnabled, isLogin, navigate]);
+
   return (
-    <section className="pt-10 pb-20 lg:pt-16 lg:pb-28 bg-[#F7F8F3]">
-      <div className="zb-container max-w-3xl">
-        <Breadcrumbs currentPath={isLogin ? '/login' : '/get-started'} />
-        <div className="rounded-3xl bg-white border border-[#101820]/12 p-7 sm:p-10 lg:p-12 space-y-7">
-          <div className="space-y-3">
-            <div className="inline-flex items-center gap-2 text-xs font-medium text-[#64748B]">
-              {isLogin ? <Lock className="w-4 h-4 text-[#101820]" aria-hidden="true" /> : <ShieldCheck className="w-4 h-4 text-[#059669]" aria-hidden="true" />}
-              <span>{isLogin ? 'Rektrs ID Workspace Portal' : 'Tenant Onboarding & Access'}</span>
-            </div>
-            <h1 className="text-section-display text-[#101820]">
-              {isLogin ? 'Log in to your Zill Bill restaurant workspace.' : 'Get started with Zill Bill onboarding.'}
+    <section className="pt-14 pb-24 bg-[#F7F8F3]">
+      <div className="zb-container max-w-xl">
+        <div className="rounded-2xl bg-white border border-[#101820]/12 p-8 text-center space-y-5">
+          <div className="w-11 h-11 rounded-xl bg-[#101820] text-[#C8F546] flex items-center justify-center mx-auto">
+            <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
+          </div>
+          <div className="space-y-2">
+            <h1 className="text-xl font-bold text-[#101820]">
+              {isLogin ? 'Redirecting to Rektrs ID Log in…' : 'Redirecting to Rektrs ID Free Trial Signup…'}
             </h1>
-            <p className="text-sm sm:text-base text-[#475569] leading-relaxed">
-              {isLogin
-                ? 'Restaurant owners, managers, and administrators authenticate through Rektrs ID single sign-on. Cashiers, waiters, kitchen staff, and riders sign in via personal Staff PIN on authorized branch devices.'
-                : 'New restaurant workspaces are provisioned with dedicated tenant isolation, guided hardware verification, and direct payment and tax integration setup.'}
+            <p className="text-sm text-[#475569]">
+              Securing your PKCE session with login.rektrs.com. No website password is ever collected here.
             </p>
           </div>
-
-          {externalAppUrl ? (
-            <div className="p-6 rounded-2xl bg-[#101820] text-white space-y-4">
-              <div className="text-sm font-semibold">Rektrs ID Sign-In</div>
-              <p className="text-xs text-slate-300 leading-relaxed">
-                Proceed to your authorized Zill Bill application portal to authenticate via Rektrs ID.
-              </p>
-              <a
-                href={externalAppUrl}
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-5 py-3 text-sm font-semibold text-[#101820] bg-[#C8F546] hover:bg-[#D4FA63] rounded-lg transition-colors"
-              >
-                <span>{isLogin ? 'Continue to Rektrs ID Sign-In' : 'Open Workspace Onboarding'}</span>
-                <ExternalLink className="w-4 h-4" aria-hidden="true" />
-              </a>
-            </div>
-          ) : (
-            <div className="p-6 rounded-2xl bg-[#F7F8F3] border border-[#101820]/12 space-y-4">
-              <div className="text-sm font-bold text-[#101820]">
-                {isLogin ? 'Access your organization workspace' : 'Launch your restaurant on Zill Bill'}
-              </div>
-              <p className="text-xs sm:text-sm text-[#475569] leading-relaxed">
-                {isLogin
-                  ? 'Sign in through your organization’s dedicated Zill Bill workspace URL provided during onboarding, or contact our team if you need your workspace link resent.'
-                  : 'Book an onboarding session with our team to provision your restaurant workspace, configure branch hardware, and activate your Operqon modules.'}
-              </p>
-              <div className="flex flex-wrap gap-3 pt-1">
-                <Link
-                  to="/book-demo"
-                  className="inline-flex items-center gap-2 px-5 py-3 text-sm font-semibold text-[#101820] bg-[#C8F546] hover:bg-[#D4FA63] rounded-lg border border-[#101820]/15 transition-colors"
-                >
-                  <span>{isLogin ? 'Request Workspace Access' : 'Schedule Onboarding'}</span>
-                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                </Link>
-                <Link
-                  to="/support"
-                  className="inline-flex items-center gap-2 px-5 py-3 text-sm font-semibold text-[#101820] bg-white hover:bg-[#EFF1E9] rounded-lg border border-[#101820]/15 transition-colors"
-                >
-                  <span>Contact Support</span>
-                </Link>
-              </div>
-            </div>
-          )}
-
-          <div className="pt-4 border-t border-[#101820]/10 text-xs text-[#64748B] flex flex-wrap gap-x-4 gap-y-1">
-            <span>Owner / Manager Auth: Rektrs ID Single Sign-On</span>
-            <span aria-hidden="true">·</span>
-            <span>Till / Floor Staff Auth: Personal Staff PIN on authorized branch devices</span>
-          </div>
+          {error && <p className="text-xs text-red-600">{error}</p>}
+          <button
+            type="button"
+            onClick={() => void redirectToKeycloak(isLogin ? 'login' : 'signup')}
+            className="min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold text-[#101820] bg-[#C8F546] hover:bg-[#D4FA63] rounded-lg border border-[#101820]/15 cursor-pointer"
+          >
+            <span>{isLogin ? 'Continue to Log in' : 'Continue to Start Free Trial'}</span>
+            <ExternalLink className="w-4 h-4" aria-hidden="true" />
+          </button>
         </div>
       </div>
     </section>

@@ -7,9 +7,10 @@ import type { Request, Response, NextFunction } from 'express';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT) || 3000;
+const HOST = process.env.HOST?.trim() || '0.0.0.0';
 const IS_PROD = process.env.NODE_ENV === 'production';
 
-// Canonical public routes for sitemap.xml and HTTP status verification
+// Canonical public routes for sitemap.xml and HTTP status verification (clean URLs only)
 const PUBLIC_INDEXABLE_ROUTES = [
   '/',
   '/platform',
@@ -37,6 +38,7 @@ const PUBLIC_INDEXABLE_ROUTES = [
   '/solutions/catering',
   '/resources',
   '/product-tours',
+  '/live-sandbox',
   '/help',
   '/whats-new',
   '/about',
@@ -47,7 +49,20 @@ const PUBLIC_INDEXABLE_ROUTES = [
 ];
 
 const PUBLIC_NOINDEX_ROUTES = ['/privacy', '/terms', '/login', '/get-started'];
-const ALL_KNOWN_ROUTES = new Set([...PUBLIC_INDEXABLE_ROUTES, ...PUBLIC_NOINDEX_ROUTES]);
+const MARKETING_KNOWN_ROUTES = new Set([...PUBLIC_INDEXABLE_ROUTES, ...PUBLIC_NOINDEX_ROUTES]);
+
+const APP_HOST_ROUTES = new Set([
+  '/',
+  '/dashboard',
+  '/onboarding',
+  '/admin',
+  '/admin/tenants',
+  '/admin/invoices',
+  '/admin/demo-requests',
+  '/admin/plans',
+]);
+
+const TENANT_HOST_ROUTES = new Set(['/', '/pos', '/kitchen', '/waiter', '/pay', '/owner']);
 
 // Bounded in-memory IP rate limiter for /api/inquiries (10 requests / 15 min per IP)
 const RATE_WINDOW_MS = 15 * 60 * 1000;
@@ -76,7 +91,7 @@ function checkRateLimit(ip: string): { allowed: boolean; retryAfterSec: number }
   return { allowed: true, retryAfterSec: 0 };
 }
 
-// Strict SSRF guard for server-configured webhook URLs
+// Strict SSRF guard for server-configured external HTTPS webhook URLs
 function parseSafeHttpsWebhookUrl(rawUrl: string | undefined): URL | null {
   if (!rawUrl || !rawUrl.trim()) return null;
   try {
@@ -101,6 +116,37 @@ function parseSafeHttpsWebhookUrl(rawUrl: string | undefined): URL | null {
   } catch {
     return null;
   }
+}
+
+// Engine upstream origin configured exclusively via server-side ENGINE_URL env (default: https://api.zillbill.com)
+function getConfiguredEngineOrigin(): string {
+  const raw = process.env.ENGINE_URL?.trim();
+  if (!raw) return 'https://api.zillbill.com';
+  try {
+    const parsed = new URL(raw);
+    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+      return parsed.origin;
+    }
+  } catch {
+    // Fallback to production engine origin
+  }
+  return 'https://api.zillbill.com';
+}
+
+function classifyRequestHost(req: Request): 'marketing' | 'app' | 'tenant' {
+  const rawHost = (req.get('x-forwarded-host') || req.get('host') || '').split(',')[0].trim().toLowerCase();
+  const hostname = rawHost.split(':')[0];
+  if (hostname === 'app.zillbill.com') return 'app';
+  if (hostname.endsWith('.zillbill.com') && hostname !== 'www.zillbill.com' && hostname !== 'api.zillbill.com') {
+    return 'tenant';
+  }
+  return 'marketing';
+}
+
+function isKnownRouteForHost(hostKind: 'marketing' | 'app' | 'tenant', cleanPath: string): boolean {
+  if (hostKind === 'app') return APP_HOST_ROUTES.has(cleanPath);
+  if (hostKind === 'tenant') return TENANT_HOST_ROUTES.has(cleanPath);
+  return MARKETING_KNOWN_ROUTES.has(cleanPath);
 }
 
 const VALID_INQUIRY_TYPES = new Set(['demo', 'pricing', 'enterprise', 'contact', 'partner', 'support']);
@@ -133,9 +179,22 @@ async function createServer() {
     next();
   });
 
-  app.use(express.json({ limit: '32kb' }));
+  // Clean URLs only: 301-redirect any legacy *.html request to its clean same-origin path
+  app.use((req: Request, res: Response, next: NextFunction) => {
+    if ((req.method === 'GET' || req.method === 'HEAD') && req.path.toLowerCase().endsWith('.html')) {
+      const rawStripped = req.path.replace(/\/index\.html$/i, '/').replace(/\.html$/i, '');
+      const normalized = `/${rawStripped.replace(/^\/+/, '')}`;
+      const queryIndex = req.originalUrl.indexOf('?');
+      const query = queryIndex >= 0 ? req.originalUrl.slice(queryIndex) : '';
+      res.redirect(301, `${normalized}${query}`);
+      return;
+    }
+    next();
+  });
 
-  // Health check endpoint
+  app.use(express.json({ limit: '64kb' }));
+
+  // Website health check endpoint
   app.get('/api/health', (_req: Request, res: Response) => {
     const webhookConfigured = Boolean(parseSafeHttpsWebhookUrl(process.env.LEAD_WEBHOOK_URL));
     const contactEmail = sanitizeText(process.env.PUBLIC_CONTACT_EMAIL, 160);
@@ -145,6 +204,67 @@ async function createServer() {
       inquiryDeliveryMode: webhookConfigured ? 'webhook' : 'email_handoff',
       hasPublicContactEmail: Boolean(contactEmail && EMAIL_REGEX.test(contactEmail)),
     });
+  });
+
+  // Same-origin /api/v1/* proxy to Zill Bill Engine (ENGINE_URL or https://api.zillbill.com)
+  // Covers GET /api/v1/packages, auth callback/me/logout, dashboard, onboarding, tenant, and super-admin routes.
+  app.all(/^\/api\/v1(\/.*)?$/, async (req: Request, res: Response) => {
+    const engineOrigin = getConfiguredEngineOrigin();
+    const targetUrl = `${engineOrigin}${req.originalUrl}`;
+
+    const forwardHeaders: Record<string, string> = {
+      Accept: 'application/json',
+      'User-Agent': 'ZillBill-Frontend/1.0',
+    };
+
+    const incomingContentType = req.get('content-type');
+    if (incomingContentType) forwardHeaders['Content-Type'] = incomingContentType;
+    const incomingCookie = req.get('cookie');
+    if (incomingCookie) forwardHeaders.Cookie = incomingCookie;
+    const incomingAuth = req.get('authorization');
+    if (incomingAuth) forwardHeaders.Authorization = incomingAuth;
+    const incomingHost = req.get('x-forwarded-host') || req.get('host');
+    if (incomingHost) forwardHeaders['X-Forwarded-Host'] = incomingHost;
+    const clientIp = req.ip || req.socket.remoteAddress;
+    if (clientIp) forwardHeaders['X-Forwarded-For'] = clientIp;
+
+    const hasBody = !['GET', 'HEAD'].includes(req.method.toUpperCase());
+    const requestBody = hasBody && req.body !== undefined ? JSON.stringify(req.body) : undefined;
+
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 10000);
+      const upstream = await fetch(targetUrl, {
+        method: req.method,
+        headers: forwardHeaders,
+        body: requestBody,
+        redirect: 'manual',
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+
+      const contentType = upstream.headers.get('content-type');
+      if (contentType) res.setHeader('Content-Type', contentType);
+      const retryAfter = upstream.headers.get('retry-after');
+      if (retryAfter) res.setHeader('Retry-After', retryAfter);
+
+      // Preserve Set-Cookie headers (zillbill_session / zillbill_staff) verbatim from the engine
+      const getSetCookie = (upstream.headers as unknown as { getSetCookie?: () => string[] }).getSetCookie;
+      const setCookies = typeof getSetCookie === 'function' ? getSetCookie.call(upstream.headers) : [];
+      if (setCookies.length > 0) {
+        res.setHeader('Set-Cookie', setCookies);
+      } else {
+        const singleCookie = upstream.headers.get('set-cookie');
+        if (singleCookie) res.setHeader('Set-Cookie', singleCookie);
+      }
+
+      const buffer = Buffer.from(await upstream.arrayBuffer());
+      res.status(upstream.status).send(buffer);
+    } catch {
+      res.status(502).json({
+        error: 'Unable to reach the Zill Bill Engine API right now. Please retry shortly.',
+      });
+    }
   });
 
   // Validated inquiry endpoint — forwards to configured HTTPS webhook OR returns honest email handoff instructions
@@ -302,6 +422,11 @@ async function createServer() {
   // Dynamic robots.txt
   app.get('/robots.txt', (req: Request, res: Response) => {
     const baseUrl = (process.env.APP_URL || `${req.protocol}://${req.get('host')}`).replace(/\/$/, '');
+    const hostKind = classifyRequestHost(req);
+    if (hostKind !== 'marketing') {
+      res.type('text/plain').send(['User-agent: *', 'Disallow: /'].join('\n'));
+      return;
+    }
     res.type('text/plain').send(
       [
         'User-agent: *',
@@ -317,7 +442,7 @@ async function createServer() {
     );
   });
 
-  // Dynamic XML sitemap (only indexable public routes)
+  // Dynamic XML sitemap (only indexable public clean URLs)
   app.get('/sitemap.xml', (req: Request, res: Response) => {
     const baseUrl = (process.env.APP_URL || `${req.protocol}://${req.get('host')}`).replace(/\/$/, '');
     const today = new Date().toISOString().split('T')[0];
@@ -336,7 +461,11 @@ async function createServer() {
   if (!IS_PROD) {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
-      server: { middlewareMode: true, hmr: false },
+      server: {
+        middlewareMode: true,
+        hmr: false,
+        allowedHosts: ['zillbill.com', '.zillbill.com'],
+      },
       appType: 'custom',
     });
     app.use(vite.middlewares);
@@ -348,7 +477,8 @@ async function createServer() {
       }
       try {
         const cleanPath = req.path.length > 1 ? req.path.replace(/\/+$/, '') : '/';
-        const statusCode = ALL_KNOWN_ROUTES.has(cleanPath) ? 200 : 404;
+        const hostKind = classifyRequestHost(req);
+        const statusCode = isKnownRouteForHost(hostKind, cleanPath) ? 200 : 404;
         const rawHtml = fs.readFileSync(path.resolve(__dirname, 'index.html'), 'utf-8');
         const html = await vite.transformIndexHtml(req.originalUrl, rawHtml);
         res.status(statusCode).set({ 'Content-Type': 'text/html; charset=utf-8' }).end(html);
@@ -372,13 +502,14 @@ async function createServer() {
         return;
       }
       const cleanPath = req.path.length > 1 ? req.path.replace(/\/+$/, '') : '/';
-      const statusCode = ALL_KNOWN_ROUTES.has(cleanPath) ? 200 : 404;
+      const hostKind = classifyRequestHost(req);
+      const statusCode = isKnownRouteForHost(hostKind, cleanPath) ? 200 : 404;
       res.status(statusCode).sendFile(path.join(distDir, 'index.html'));
     });
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
-    console.log(`Zill Bill public website running on http://0.0.0.0:${PORT}`);
+  app.listen(PORT, HOST, () => {
+    console.log(`Zill Bill server running on http://${HOST}:${PORT}`);
   });
 }
 

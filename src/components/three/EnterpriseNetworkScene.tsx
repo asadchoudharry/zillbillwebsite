@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { ChevronDown, ChevronUp } from 'lucide-react';
+import { ChevronDown, ChevronUp, MapPin } from 'lucide-react';
 import {
   applyStudioEnvironment,
   createContactShadowMesh,
@@ -13,6 +13,13 @@ import {
   prefersReducedMotion,
   scheduleAfterDraw,
 } from './threeEngine';
+import {
+  HotspotOverlay,
+  projectHotspotsToContainer,
+  syncHotspotPinDom,
+  type ProjectedHotspot,
+  type SceneHotspotDef,
+} from './HotspotOverlay';
 import { ProductVisual } from '@/components/ProductVisual';
 
 type NetworkMode = 'orders' | 'commissary' | 'fiscal';
@@ -50,6 +57,45 @@ const _targetGoal = new THREE.Vector3();
 const _pt = new THREE.Vector3();
 const _dummy = new THREE.Object3D();
 
+const ENTERPRISE_HOTSPOTS: SceneHotspotDef<NetworkCamera>[] = [
+  {
+    id: 'hq-commissary',
+    index: 1,
+    label: 'Central Kitchen HQ',
+    headline: 'Central Commissary & Enterprise Command',
+    specSummary:
+      'Consolidates branch stock requisitions, recipe batching, weighted-average transfers, and live group-wide margin telemetry.',
+    worldPosition: [0, 1.85, 0],
+    preset: 'hub',
+    ctaLabel: 'Estimate Multi-Branch ROI',
+    ctaTo: '/pricing#roi-calculator',
+  },
+  {
+    id: 'branch-node',
+    index: 2,
+    label: 'Flagship Branch',
+    headline: 'Autonomous Branch POS & Offline Edge',
+    specSummary:
+      'Each outlet runs with strict tenant isolation, local LAN printing and queuing, and automatic cloud journal reconciliation.',
+    worldPosition: [2.65, 0.92, 0.48],
+    preset: 'branches',
+    ctaLabel: 'Book Enterprise Demo',
+    ctaTo: '/book-demo?type=enterprise',
+  },
+  {
+    id: 'regional-fiscal',
+    index: 3,
+    label: 'GCC & PK Compliance',
+    headline: 'Multi-Region Tax & Franchise Royalties',
+    specSummary:
+      'Routes PRA/FBR invoices in Pakistan alongside UAE VAT and Saudi ZATCA Phase 2 clearing with automated franchise royalty posting.',
+    worldPosition: [-2.4, 1.35, -1.6],
+    preset: 'network',
+    ctaLabel: 'View Integrations',
+    ctaTo: '/integrations',
+  },
+];
+
 export default function EnterpriseNetworkScene({
   heightClass = 'h-[430px] sm:h-[500px] lg:h-[540px]',
 }: {
@@ -62,6 +108,10 @@ export default function EnterpriseNetworkScene({
   const [view, setView] = useState<NetworkCamera>('network');
   const [mode, setMode] = useState<NetworkMode>('orders');
   const [dockOpen, setDockOpen] = useState(true);
+  const [showHotspots, setShowHotspots] = useState(true);
+  const [activeHotspotId, setActiveHotspotId] = useState<string | null>(null);
+  const projectedRef = useRef<Record<string, ProjectedHotspot>>({});
+  const pinElementsRef = useRef<Record<string, HTMLButtonElement | null>>({});
 
   const stateRef = useRef({
     view: 'network' as NetworkCamera,
@@ -70,6 +120,7 @@ export default function EnterpriseNetworkScene({
     mode: 'orders' as NetworkMode,
     modeDirty: false,
     isVisible: true,
+    showHotspots: true,
   });
 
   useEffect(() => {
@@ -82,6 +133,10 @@ export default function EnterpriseNetworkScene({
     stateRef.current.mode = mode;
     stateRef.current.modeDirty = true;
   }, [mode]);
+
+  useEffect(() => {
+    stateRef.current.showHotspots = showHotspots;
+  }, [showHotspots]);
 
   useEffect(() => {
     const mount = mountRef.current;
@@ -393,6 +448,25 @@ export default function EnterpriseNetworkScene({
       controls.update();
       renderer.render(scene, camera);
 
+      if (stateRef.current.showHotspots) {
+        const rotY = worldGroup.rotation.y;
+        const cosY = Math.cos(rotY);
+        const sinY = Math.sin(rotY);
+        projectHotspotsToContainer(
+          ENTERPRISE_HOTSPOTS,
+          camera,
+          mount.clientWidth || width,
+          mount.clientHeight || height,
+          projectedRef.current,
+          (h) => {
+            const [lx, , lz] = h.worldPosition;
+            if (lx === 0 && lz === 0) return [0, 0, 0];
+            return [lx * cosY + lz * sinY - lx, 0, -lx * sinY + lz * cosY - lz];
+          }
+        );
+        syncHotspotPinDom(projectedRef.current, pinElementsRef.current);
+      }
+
       if (isSoftwareGl) {
         cancelAfterDraw = scheduleAfterDraw(renderer, animate, 80);
       } else {
@@ -440,6 +514,24 @@ export default function EnterpriseNetworkScene({
           Multi-Branch 3D Command Topology · Central Kitchen & Branches
         </div>
       </div>
+
+      <HotspotOverlay
+        hotspots={ENTERPRISE_HOTSPOTS}
+        projectedRef={projectedRef}
+        pinElementsRef={pinElementsRef}
+        activeHotspotId={activeHotspotId}
+        showHotspots={showHotspots}
+        dockOpen={dockOpen}
+        darkSurface
+        onSelectHotspot={(h) => {
+          setActiveHotspotId(h.id);
+          setView(h.preset);
+          if (h.id === 'hq-commissary') setMode('commissary');
+          else if (h.id === 'regional-fiscal') setMode('fiscal');
+          else setMode('orders');
+        }}
+        onCloseInspector={() => setActiveHotspotId(null)}
+      />
 
       {/* Collapsible Bottom Dock */}
       <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 w-[min(920px,94%)] flex flex-col items-center pointer-events-none">
@@ -496,6 +588,24 @@ export default function EnterpriseNetworkScene({
                     {CAMERA_VIEWS[vk].label}
                   </button>
                 ))}
+                <button
+                  type="button"
+                  aria-pressed={showHotspots}
+                  onClick={() => {
+                    setShowHotspots((prev) => {
+                      if (prev) setActiveHotspotId(null);
+                      return !prev;
+                    });
+                  }}
+                  className={`inline-flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-semibold rounded-md border transition-colors cursor-pointer whitespace-nowrap ${
+                    showHotspots
+                      ? 'bg-[#C8F546]/15 text-[#C8F546] border-[#C8F546]/40'
+                      : 'text-slate-400 border-white/15 hover:text-white'
+                  }`}
+                >
+                  <MapPin className="w-3 h-3" aria-hidden="true" />
+                  <span>Pins</span>
+                </button>
               </div>
             </div>
             <p className="text-xs text-slate-300 leading-relaxed">{FLOW_MODES[mode].note}</p>

@@ -45,7 +45,21 @@ export function InquiryForm({
   compact = false,
   darkSurface = false,
 }: InquiryFormProps) {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
+  const urlParams = new URLSearchParams(search);
+  const roiBrief = urlParams.get('roi') || '';
+  const rawBranches = Number(urlParams.get('branches') || '0');
+  const initialBranchLabel =
+    rawBranches >= 16
+      ? '16+ branches / franchise'
+      : rawBranches >= 6
+      ? '6–15 branches'
+      : rawBranches >= 2
+      ? '2–5 branches'
+      : inquiryType === 'enterprise'
+      ? '6–15 branches'
+      : '1 branch';
+
   const [fullName, setFullName] = useState('');
   const [workEmail, setWorkEmail] = useState('');
   const [phone, setPhone] = useState('');
@@ -54,10 +68,8 @@ export function InquiryForm({
   const [businessType, setBusinessType] = useState(
     inquiryType === 'partner' ? 'Partner / Technology Vendor' : 'Full-Service Restaurant'
   );
-  const [branchCount, setBranchCount] = useState(
-    inquiryType === 'enterprise' ? '6–15 branches' : '1 branch'
-  );
-  const [message, setMessage] = useState('');
+  const [branchCount, setBranchCount] = useState(initialBranchLabel);
+  const [message, setMessage] = useState(roiBrief ? `ROI Estimate: ${roiBrief}` : '');
   const [companyWebsiteTrap, setCompanyWebsiteTrap] = useState('');
 
   const [submitting, setSubmitting] = useState(false);

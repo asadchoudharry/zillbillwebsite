@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { ChevronDown, ChevronUp } from 'lucide-react';
+import { ChevronDown, ChevronUp, MapPin } from 'lucide-react';
 import {
   applyStudioEnvironment,
   createContactShadowMesh,
@@ -14,6 +14,13 @@ import {
   prefersReducedMotion,
   scheduleAfterDraw,
 } from './threeEngine';
+import {
+  HotspotOverlay,
+  projectHotspotsToContainer,
+  syncHotspotPinDom,
+  type ProjectedHotspot,
+  type SceneHotspotDef,
+} from './HotspotOverlay';
 import { ProductVisual } from '@/components/ProductVisual';
 
 type StackLayerKey = 'all' | 'core' | 'modules' | 'integrations' | 'enterprise';
@@ -69,6 +76,57 @@ const _camGoal = new THREE.Vector3();
 const _targetGoal = new THREE.Vector3();
 const _dummy = new THREE.Object3D();
 
+const STACK_HOTSPOTS: SceneHotspotDef<StackLayerKey>[] = [
+  {
+    id: 'layer-core',
+    index: 1,
+    label: 'Core POS',
+    headline: 'Layer 01 · Zero-Bloat Counter Core & Ledger',
+    specSummary:
+      'Sequential cashier shifts, blind Close-Z counts, double-entry accounting ledger, and offline-capable Edge Bridge foundation.',
+    worldPosition: [1.55, 0.32, 0.45],
+    preset: 'core',
+    ctaLabel: 'Explore POS',
+    ctaTo: '/products/pos',
+  },
+  {
+    id: 'layer-modules',
+    index: 2,
+    label: '14 Modules',
+    headline: 'Layer 02 · À La Carte Operqon Suites',
+    specSummary:
+      'Enable KDS, Dine-In Floor Plan, Waiter App, Recipe Inventory, Split Checks, Rider Dispatch, or Payroll on demand.',
+    worldPosition: [-1.55, 0.3, 0.55],
+    preset: 'modules',
+    ctaLabel: 'Browse Modules',
+    ctaTo: '/modules',
+  },
+  {
+    id: 'layer-integrations',
+    index: 3,
+    label: '9 Connectors',
+    headline: 'Layer 03 · Fiscal, Wallet & Delivery Bridges',
+    specSummary:
+      'Direct merchant plugins for PRA e-IMS, FBR, ZATCA, JazzCash, Easypaisa, Raast/PayFast, Sendqon WhatsApp, and aggregators.',
+    worldPosition: [1.55, 0.25, -0.45],
+    preset: 'integrations',
+    ctaLabel: 'View Integrations',
+    ctaTo: '/integrations',
+  },
+  {
+    id: 'layer-enterprise',
+    index: 4,
+    label: 'Enterprise Crown',
+    headline: 'Layer 04 · Multi-Branch & Commissary Governance',
+    specSummary:
+      'Central Kitchen stock transfers, franchise royalty ledgers, strict tenant isolation, and executive Owner Pulse alerts.',
+    worldPosition: [0, 0.55, 0],
+    preset: 'enterprise',
+    ctaLabel: 'Enterprise Suite',
+    ctaTo: '/enterprise',
+  },
+];
+
 export default function ModularStackScene({
   heightClass = 'h-[430px] sm:h-[500px] lg:h-[540px]',
 }: {
@@ -80,12 +138,17 @@ export default function ModularStackScene({
   const [contextLost, setContextLost] = useState(false);
   const [activeLayer, setActiveLayer] = useState<StackLayerKey>('all');
   const [dockOpen, setDockOpen] = useState(true);
+  const [showHotspots, setShowHotspots] = useState(true);
+  const [activeHotspotId, setActiveHotspotId] = useState<string | null>(null);
+  const projectedRef = useRef<Record<string, ProjectedHotspot>>({});
+  const pinElementsRef = useRef<Record<string, HTMLButtonElement | null>>({});
 
   const stateRef = useRef({
     layer: 'all' as StackLayerKey,
     camDirty: false,
     userInteracting: false,
     isVisible: true,
+    showHotspots: true,
   });
 
   useEffect(() => {
@@ -93,6 +156,10 @@ export default function ModularStackScene({
     stateRef.current.camDirty = true;
     stateRef.current.userInteracting = false;
   }, [activeLayer]);
+
+  useEffect(() => {
+    stateRef.current.showHotspots = showHotspots;
+  }, [showHotspots]);
 
   useEffect(() => {
     const mount = mountRef.current;
@@ -499,6 +566,30 @@ export default function ModularStackScene({
       controls.update();
       renderer.render(scene, camera);
 
+      if (stateRef.current.showHotspots) {
+        const rotY = stackGroup.rotation.y;
+        const cosY = Math.cos(rotY);
+        const sinY = Math.sin(rotY);
+        projectHotspotsToContainer(
+          STACK_HOTSPOTS,
+          camera,
+          mount.clientWidth || width,
+          mount.clientHeight || height,
+          projectedRef.current,
+          (h) => {
+            const [lx, , lz] = h.worldPosition;
+            const rx = lx * cosY + lz * sinY - lx;
+            const rz = -lx * sinY + lz * cosY - lz;
+            let ly = 0.02;
+            if (h.id === 'layer-modules') ly = gap;
+            else if (h.id === 'layer-integrations') ly = gap * 2;
+            else if (h.id === 'layer-enterprise') ly = gap * 3;
+            return [rx, ly, rz];
+          }
+        );
+        syncHotspotPinDom(projectedRef.current, pinElementsRef.current);
+      }
+
       if (isSoftwareGl) {
         cancelAfterDraw = scheduleAfterDraw(renderer, animate, 80);
       } else {
@@ -550,6 +641,21 @@ export default function ModularStackScene({
         </div>
       </div>
 
+      <HotspotOverlay
+        hotspots={STACK_HOTSPOTS}
+        projectedRef={projectedRef}
+        pinElementsRef={pinElementsRef}
+        activeHotspotId={activeHotspotId}
+        showHotspots={showHotspots}
+        dockOpen={dockOpen}
+        darkSurface
+        onSelectHotspot={(h) => {
+          setActiveHotspotId(h.id);
+          setActiveLayer(h.preset);
+        }}
+        onCloseInspector={() => setActiveHotspotId(null)}
+      />
+
       {/* Collapsible Bottom Control Dock */}
       <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 w-[min(900px,94%)] flex flex-col items-center pointer-events-none">
         <button
@@ -592,9 +698,29 @@ export default function ModularStackScene({
                   </button>
                 ))}
               </div>
-              <span className="text-[11px] font-mono-tabular text-[#C8F546] whitespace-nowrap">
-                Drag to Orbit 360°
-              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  aria-pressed={showHotspots}
+                  onClick={() => {
+                    setShowHotspots((prev) => {
+                      if (prev) setActiveHotspotId(null);
+                      return !prev;
+                    });
+                  }}
+                  className={`inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold rounded-md border transition-colors cursor-pointer whitespace-nowrap ${
+                    showHotspots
+                      ? 'bg-[#C8F546]/15 text-[#C8F546] border-[#C8F546]/40'
+                      : 'text-slate-400 border-white/15 hover:text-white'
+                  }`}
+                >
+                  <MapPin className="w-3 h-3" aria-hidden="true" />
+                  <span>Pins</span>
+                </button>
+                <span className="text-[11px] font-mono-tabular text-[#C8F546] whitespace-nowrap">
+                  Drag to Orbit 360°
+                </span>
+              </div>
             </div>
             <p className="text-xs text-slate-300 leading-relaxed">{info.caption}</p>
           </div>

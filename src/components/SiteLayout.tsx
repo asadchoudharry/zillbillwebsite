@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { SiteHeader } from './SiteHeader';
 import { SiteFooter } from './SiteFooter';
 import { RouteMetaManager } from './RouteMetaManager';
+import { OfflineIndicator } from './OfflineIndicator';
 
 interface ErrorBoundaryState {
   hasError: boolean;
@@ -60,6 +61,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
         <PageErrorBoundary>{children}</PageErrorBoundary>
       </main>
       <SiteFooter />
+      <OfflineIndicator />
     </div>
   );
 }

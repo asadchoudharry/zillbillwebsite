@@ -1,30 +1,55 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import { ArrowRight, ChevronDown, Menu, X } from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { ArrowRight, ChevronDown, LogOut, Menu, X } from 'lucide-react';
 import { BRAND_ASSETS, PRODUCT_ASSETS } from '@/data/assets';
 import { PRODUCT_FAMILIES, type ProductId } from '@/data/products';
 import { INDUSTRY_SOLUTIONS, ROLE_PROFILES } from '@/data/solutions';
+import { useAuth } from '@/context/AuthContext';
+import { getAppHostOrigin, setPreviewHost, useHostContext } from '@/lib/host';
+import { PWAInstallButton } from './PWAInstallButton';
 
 type MenuKey = 'products' | 'solutions' | 'resources' | null;
 
 const RESOURCE_LINKS = [
-  { label: 'Product Tours', summary: 'Interactive screen-by-screen walkthroughs', to: '/product-tours' },
+  { label: 'Live POS & KDS Sandbox', summary: 'Try counter billing, KDS & 80mm fiscal receipts live', to: '/live-sandbox' },
+  { label: 'Product Tours', summary: 'Interactive 3D studio & screen walkthroughs', to: '/product-tours' },
   { label: 'Integrations', summary: 'Fiscal, wallet, messaging & delivery plugins', to: '/integrations' },
   { label: 'Modules & App Store', summary: 'Operational modules, integrations & enterprise tools', to: '/modules' },
   { label: 'Hardware Compatibility', summary: 'POS terminals, KDS displays & printers', to: '/hardware' },
   { label: 'Help Center', summary: 'Operational guides & setup documentation', to: '/help' },
   { label: "What's New", summary: 'Latest platform releases and product updates', to: '/whats-new' },
   { label: 'About Zill Bill', summary: 'Company mission & platform principles', to: '/about' },
-  { label: 'Contact Support', summary: 'Operational assistance & escalation paths', to: '/support' },
 ];
 
 export function SiteHeader() {
   const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const host = useHostContext();
+  const { session, login, logout } = useAuth();
   const [openMenu, setOpenMenu] = useState<MenuKey>(null);
   const [hoveredProduct, setHoveredProduct] = useState<ProductId | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileAccordion, setMobileAccordion] = useState<MenuKey>('products');
   const [scrolled, setScrolled] = useState(false);
+
+  const handleOpenDashboard = () => {
+    if (!host.isProductionDomain && host.previewEnabled) {
+      setPreviewHost('app');
+      navigate('/dashboard');
+      return;
+    }
+    window.location.assign(`${getAppHostOrigin()}/dashboard`);
+  };
+
+  const handleDirectLogin = () => {
+    if (!host.isProductionDomain && host.previewEnabled) {
+      setPreviewHost('app');
+      void login('/dashboard');
+      navigate('/dashboard');
+      return;
+    }
+    void login();
+  };
 
   const headerRef = useRef<HTMLElement>(null);
   const closeTimerRef = useRef<number | null>(null);
@@ -247,7 +272,7 @@ export function SiteHeader() {
               onClick={() => toggleDesktopMenu('resources')}
               className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 openMenu === 'resources' ||
-                ['/resources', '/product-tours', '/integrations', '/modules', '/hardware', '/help', '/whats-new'].includes(
+                ['/resources', '/product-tours', '/live-sandbox', '/integrations', '/modules', '/hardware', '/help', '/whats-new'].includes(
                   pathname
                 )
                   ? 'text-[#101820] bg-[#101820]/[0.05]'
@@ -265,37 +290,70 @@ export function SiteHeader() {
           </div>
         </nav>
 
-        {/* Zone 3: Conversion Actions */}
+        {/* Zone 3: Session-Aware Actions */}
         <div className="hidden lg:flex items-center gap-4 shrink-0">
-          <Link
-            to="/login"
-            className="text-sm font-medium text-[#101820]/85 hover:text-[#101820] transition-colors whitespace-nowrap shrink-0 px-2 py-2"
-          >
-            Log in
-          </Link>
-          <Link
-            to="/book-demo"
-            className="inline-flex items-center justify-center px-4 py-2.5 text-sm font-semibold text-[#101820] bg-[#C8F546] hover:bg-[#D4FA63] rounded-lg border border-[#101820]/15 transition-colors whitespace-nowrap shrink-0"
-          >
-            Book a Demo
-          </Link>
+          {session.authenticated ? (
+            <>
+              <button
+                type="button"
+                onClick={handleOpenDashboard}
+                className="inline-flex items-center justify-center min-h-[44px] px-4 py-2.5 text-sm font-semibold text-[#101820] bg-[#C8F546] hover:bg-[#D4FA63] rounded-lg border border-[#101820]/15 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                Dashboard
+              </button>
+              <button
+                type="button"
+                onClick={() => void logout()}
+                className="inline-flex items-center gap-1.5 min-h-[44px] px-2.5 py-2 text-sm font-medium text-[#101820]/85 hover:text-[#101820] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <LogOut className="w-4 h-4" aria-hidden="true" />
+                <span>Log out</span>
+              </button>
+            </>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={handleDirectLogin}
+                className="min-h-[44px] text-sm font-medium text-[#101820]/85 hover:text-[#101820] transition-colors whitespace-nowrap shrink-0 px-2.5 py-2 cursor-pointer"
+              >
+                Log in
+              </button>
+              <Link
+                to="/book-demo"
+                className="inline-flex items-center justify-center min-h-[44px] px-4 py-2.5 text-sm font-semibold text-[#101820] bg-[#C8F546] hover:bg-[#D4FA63] rounded-lg border border-[#101820]/15 transition-colors whitespace-nowrap shrink-0"
+              >
+                Book a Demo
+              </Link>
+            </>
+          )}
         </div>
 
-        {/* Mobile Controls (Compact single bar <= 64px) */}
+        {/* Mobile Controls (Compact single bar <= 64px, 44px touch targets) */}
         <div className="flex lg:hidden items-center gap-2 shrink-0">
-          <Link
-            to="/book-demo"
-            className="inline-flex items-center justify-center px-3.5 py-2 text-xs font-semibold text-[#101820] bg-[#C8F546] rounded-lg border border-[#101820]/15 whitespace-nowrap shrink-0"
-          >
-            Book a Demo
-          </Link>
+          {session.authenticated ? (
+            <button
+              type="button"
+              onClick={handleOpenDashboard}
+              className="inline-flex items-center justify-center min-h-[44px] px-3.5 py-2 text-xs font-semibold text-[#101820] bg-[#C8F546] rounded-lg border border-[#101820]/15 whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              Dashboard
+            </button>
+          ) : (
+            <Link
+              to="/book-demo"
+              className="inline-flex items-center justify-center min-h-[44px] px-3.5 py-2 text-xs font-semibold text-[#101820] bg-[#C8F546] rounded-lg border border-[#101820]/15 whitespace-nowrap shrink-0"
+            >
+              Book a Demo
+            </Link>
+          )}
           <button
             type="button"
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileOpen}
             aria-controls="mobile-navigation-drawer"
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="inline-flex items-center justify-center w-10 h-10 rounded-lg text-[#101820] hover:bg-[#101820]/5 transition-colors"
+            className="inline-flex items-center justify-center w-11 h-11 rounded-lg text-[#101820] hover:bg-[#101820]/5 transition-colors cursor-pointer"
           >
             {mobileOpen ? <X className="w-5 h-5" aria-hidden="true" /> : <Menu className="w-5 h-5" aria-hidden="true" />}
           </button>
@@ -618,18 +676,51 @@ export function SiteHeader() {
 
             {/* Bottom Actions */}
             <div className="pt-6 space-y-3">
-              <Link
-                to="/book-demo"
-                className="w-full inline-flex items-center justify-center py-3.5 px-5 text-sm font-semibold text-[#101820] bg-[#C8F546] rounded-lg border border-[#101820]/15"
-              >
-                Book a Demo
-              </Link>
-              <Link
-                to="/login"
-                className="w-full inline-flex items-center justify-center py-3.5 px-5 text-sm font-semibold text-[#101820] bg-white rounded-lg border border-[#101820]/15"
-              >
-                Log in to Workspace
-              </Link>
+              {session.authenticated ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileOpen(false);
+                      handleOpenDashboard();
+                    }}
+                    className="w-full min-h-[44px] inline-flex items-center justify-center py-3 px-5 text-sm font-semibold text-[#101820] bg-[#C8F546] rounded-lg border border-[#101820]/15 cursor-pointer"
+                  >
+                    Open Dashboard
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileOpen(false);
+                      void logout();
+                    }}
+                    className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 py-3 px-5 text-sm font-semibold text-[#101820] bg-white rounded-lg border border-[#101820]/15 cursor-pointer"
+                  >
+                    <LogOut className="w-4 h-4" aria-hidden="true" />
+                    <span>Log out</span>
+                  </button>
+                </>
+              ) : (
+                <>
+                  <Link
+                    to="/book-demo"
+                    className="w-full min-h-[44px] inline-flex items-center justify-center py-3 px-5 text-sm font-semibold text-[#101820] bg-[#C8F546] rounded-lg border border-[#101820]/15"
+                  >
+                    Book a Demo
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileOpen(false);
+                      handleDirectLogin();
+                    }}
+                    className="w-full min-h-[44px] inline-flex items-center justify-center py-3 px-5 text-sm font-semibold text-[#101820] bg-white rounded-lg border border-[#101820]/15 cursor-pointer"
+                  >
+                    Log in
+                  </button>
+                </>
+              )}
+              <PWAInstallButton variant="drawer" />
             </div>
           </div>
         </div>

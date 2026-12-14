@@ -306,6 +306,17 @@ export const ROUTE_REGISTRY: RouteSEO[] = [
     parentPath: '/resources',
   },
   {
+    path: '/live-sandbox',
+    title: 'Live POS & KDS Sandbox — Try Zill Bill in Your Browser',
+    description:
+      'Test Zill Bill POS, live station-routed Kitchen Display tickets, and 80mm fiscal receipts across Pakistan and GCC presets directly in your browser.',
+    indexable: true,
+    changefreq: 'weekly',
+    priority: '0.9',
+    breadcrumbLabel: 'Live POS & KDS Sandbox',
+    parentPath: '/product-tours',
+  },
+  {
     path: '/help',
     title: 'Help Center — Operational Guides & Setup Documentation | Zill Bill',
     description:

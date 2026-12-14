@@ -6,6 +6,8 @@ import { WorkflowExplorer } from '@/components/WorkflowExplorer';
 import { ServiceExceptionSwitcher } from '@/components/ServiceExceptionSwitcher';
 import { FAQAccordion } from '@/components/FAQAccordion';
 import { ConversionPanel } from '@/components/ConversionPanel';
+import { PosKdsSandbox } from '@/components/PosKdsSandbox';
+import { RevealSection } from '@/components/RevealSection';
 import { HeroEcosystemStage, ModularStackStage } from '@/components/three/SceneStage';
 import { PRODUCT_MAP } from '@/data/products';
 import { INTEGRATION_PLUGINS, MODULE_NAME_MAP } from '@/data/modules';
@@ -60,7 +62,7 @@ export default function HomePage() {
   const pay = PRODUCT_MAP.pay;
   const kitchen = PRODUCT_MAP.kitchen;
   const insights = PRODUCT_MAP.insights;
-  const [heroMode, setHeroMode] = useState<'3d' | 'visual'>('3d');
+  const [heroMode, setHeroMode] = useState<'3d' | 'sandbox' | 'visual'>('3d');
   const [archMode, setArchMode] = useState<'3d' | 'visual'>('3d');
 
   return (
@@ -116,6 +118,19 @@ export default function HomePage() {
                 <button
                   type="button"
                   role="tab"
+                  aria-selected={heroMode === 'sandbox'}
+                  onClick={() => setHeroMode('sandbox')}
+                  className={`px-3.5 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+                    heroMode === 'sandbox'
+                      ? 'bg-[#101820] text-[#C8F546]'
+                      : 'text-[#475569] hover:text-[#101820]'
+                  }`}
+                >
+                  Live POS & KDS
+                </button>
+                <button
+                  type="button"
+                  role="tab"
                   aria-selected={heroMode === 'visual'}
                   onClick={() => setHeroMode('visual')}
                   className={`px-3.5 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer whitespace-nowrap ${
@@ -135,6 +150,26 @@ export default function HomePage() {
                 initialPreset="overview"
                 heightClass="h-[430px] sm:h-[520px] lg:h-[580px]"
               />
+            ) : heroMode === 'sandbox' ? (
+              <div className="space-y-3">
+                <PosKdsSandbox compact />
+                <div className="flex flex-wrap items-center justify-between gap-3 px-1">
+                  <Link
+                    to="/live-sandbox"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#101820] hover:underline"
+                  >
+                    <span>Open Full-Screen POS & KDS Sandbox</span>
+                    <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  </Link>
+                  <Link
+                    to="/pricing#roi-calculator"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#475569] hover:text-[#101820] hover:underline"
+                  >
+                    <span>Estimate Your Restaurant ROI</span>
+                    <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  </Link>
+                </div>
+              </div>
             ) : (
               <ProductVisual assetId="J01" priority frame="none" />
             )}
@@ -165,7 +200,7 @@ export default function HomePage() {
 
       {/* SECTION 02 — RESTAURANT OPERATIONAL CHALLENGES */}
       <section className="zb-section bg-white border-y border-[#101820]/8">
-        <div className="zb-container grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+        <RevealSection className="zb-container grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
           <div className="lg:col-span-5 lg:sticky lg:top-28 space-y-4">
             <p className="text-xs font-medium text-[#64748B]">Why Restaurants Outgrow Basic Billing</p>
             <h2 className="text-section-display text-[#101820]">
@@ -189,12 +224,12 @@ export default function HomePage() {
               </div>
             ))}
           </div>
-        </div>
+        </RevealSection>
       </section>
 
       {/* SECTION 03 — FIVE PRODUCTS, ONE PLATFORM */}
       <section className="zb-section bg-[#F7F8F3]">
-        <div className="zb-container space-y-12">
+        <RevealSection className="zb-container space-y-12">
           <div className="max-w-3xl space-y-4">
             <p className="text-xs font-medium text-[#64748B]">Five Products · One Connected Architecture</p>
             <h2 className="text-section-display text-[#101820]">
@@ -290,14 +325,14 @@ export default function HomePage() {
               );
             })}
           </div>
-        </div>
+        </RevealSection>
       </section>
 
       {/* SECTION 04 — ONE CONNECTED RESTAURANT WORKFLOW */}
       <section className="zb-section bg-white border-y border-[#101820]/8">
-        <div className="zb-container">
+        <RevealSection className="zb-container">
           <WorkflowExplorer />
-        </div>
+        </RevealSection>
       </section>
 
       {/* SECTION 05 — ZILL BILL POS SHOWCASE */}
@@ -483,10 +518,10 @@ export default function HomePage() {
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </Link>
               <Link
-                to="/pricing"
+                to="/pricing#roi-calculator"
                 className="inline-flex items-center gap-2 px-5 py-3 text-sm font-semibold text-[#101820] bg-white hover:bg-[#EFF1E9] rounded-lg border border-[#101820]/15 transition-colors"
               >
-                <span>Compare Packages</span>
+                <span>ROI Calculator</span>
               </Link>
             </div>
           </div>
@@ -650,7 +685,7 @@ export default function HomePage() {
 
       {/* SECTION 13 — REAL RESTAURANT SERVICE SITUATIONS */}
       <section className="zb-section bg-white border-t border-[#101820]/8">
-        <div className="zb-container space-y-10">
+        <RevealSection className="zb-container space-y-10">
           <div className="max-w-3xl space-y-3">
             <p className="text-xs font-medium text-[#64748B]">Built for Real Peak-Hour Pressure</p>
             <h2 className="text-section-display text-[#101820]">
@@ -661,7 +696,7 @@ export default function HomePage() {
             </p>
           </div>
           <ServiceExceptionSwitcher />
-        </div>
+        </RevealSection>
       </section>
 
       {/* SECTION 14 — INTEGRATIONS */}

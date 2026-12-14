@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { BRAND_ASSETS } from '@/data/assets';
 import { SITE_META } from '@/data/routes';
+import { PWAInstallButton } from './PWAInstallButton';
 
 const FOOTER_COLUMNS = [
   {
@@ -28,6 +29,7 @@ const FOOTER_COLUMNS = [
   {
     title: 'Resources',
     links: [
+      { label: 'Live POS & KDS Sandbox', to: '/live-sandbox' },
       { label: 'Product Tours', to: '/product-tours' },
       { label: 'How It Works', to: '/how-it-works' },
       { label: 'Modules & App Store', to: '/modules' },
@@ -72,7 +74,7 @@ export function SiteFooter() {
             <p className="text-sm text-slate-400 leading-relaxed max-w-sm">
               Unified Restaurant Operating System and modular vertical ERP built by {SITE_META.companyLegal}—starting in Pakistan and architected for GCC and international restaurant operations.
             </p>
-            <div className="pt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-400">
+            <div className="pt-2 flex flex-wrap items-center gap-x-4 gap-y-2.5 text-xs text-slate-400">
               <Link to="/login" className="text-white hover:text-[#C8F546] transition-colors font-medium">
                 Workspace Log in
               </Link>
@@ -81,7 +83,8 @@ export function SiteFooter() {
                 Get Started
               </Link>
               <span aria-hidden="true">·</span>
-              <span>Locale: English (EN)</span>
+              <span>Pakistan · GCC · Global</span>
+              <PWAInstallButton variant="footer" />
             </div>
           </div>
 
