@@ -58,7 +58,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const signup = useCallback(
-    async (returnTo?: string) => {
+    async (_returnTo?: string) => {
       if (!host.isProductionDomain && host.previewEnabled) {
         setPreviewPersona('new_customer');
         return;
