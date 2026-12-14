@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AlertCircle, CheckCircle2, RefreshCw, Search } from 'lucide-react';
 import { AdminLayout } from './AdminLayout';
+import { PlanChangeReviewPanel } from './PlanChangeReviewPanel';
 import { useFeedback } from '@/components/ui/FeedbackProvider';
 import {
   getAdminInvoices,
@@ -206,6 +207,7 @@ export function AdminInvoicesPage() {
           </table>
         </div>
       )}
+      <PlanChangeReviewPanel invoices={invoices} />
     </AdminLayout>
   );
 }

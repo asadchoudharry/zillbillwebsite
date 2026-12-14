@@ -514,6 +514,7 @@ async function requestJson<T>(
   const res = await fetch(path, {
     method,
     credentials,
+    cache: 'no-store',
     headers: {
       Accept: 'application/json',
       ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
@@ -955,4 +956,50 @@ export async function runAdminBillingCycle(): Promise<AdminBillingRunResult> {
     };
   }
   return requestJson<AdminBillingRunResult>('/api/v1/admin/billing/run', { method: 'POST' });
+}
+
+
+/* Customer subscription management: real engine data only. */
+export interface PlanChangeRequest {
+  id: string;
+  account_id: string;
+  from_plan: PlanId;
+  to_plan: PlanId;
+  quoted_monthly_paisa: number;
+  status: 'pending' | 'withdrawn' | 'declined';
+  created_at: string;
+  resolved_at?: string;
+  resolution?: string;
+}
+export interface CustomerInvoicesResponse {
+  invoices: DashboardInvoice[];
+  has_more: boolean;
+}
+function requireLiveBilling() {
+  if (isPreviewActive()) throw new ApiError(503, 'Live billing is not available in preview mode.');
+}
+export function getCustomerInvoices(status: InvoiceStatus | '', offset = 0, limit = 25): Promise<CustomerInvoicesResponse> {
+  requireLiveBilling();
+  const query = new URLSearchParams({ status, offset: String(offset), limit: String(limit) });
+  return requestJson('/api/v1/customer/invoices?' + query.toString());
+}
+export function getCustomerPlanChanges(): Promise<{ requests: PlanChangeRequest[] }> {
+  requireLiveBilling();
+  return requestJson('/api/v1/customer/plan-change?limit=100');
+}
+export function requestCustomerPlanChange(planId: PlanId): Promise<{ request: PlanChangeRequest }> {
+  requireLiveBilling();
+  return requestJson('/api/v1/customer/plan-change', { method: 'POST', body: { plan_id: planId } });
+}
+export function withdrawCustomerPlanChange(id: string): Promise<{ request: PlanChangeRequest }> {
+  requireLiveBilling();
+  return requestJson('/api/v1/customer/plan-change/' + encodeURIComponent(id) + '/withdraw', { method: 'POST', body: {} });
+}
+export function getAdminPlanChanges(offset = 0): Promise<{ requests: PlanChangeRequest[] }> {
+  requireLiveBilling();
+  return requestJson('/api/v1/admin/plan-changes?limit=25&offset=' + encodeURIComponent(String(offset)));
+}
+export function declineAdminPlanChange(id: string, reason: string): Promise<{ request: PlanChangeRequest }> {
+  requireLiveBilling();
+  return requestJson('/api/v1/admin/plan-changes/' + encodeURIComponent(id) + '/decline', { method: 'POST', body: { reason } });
 }

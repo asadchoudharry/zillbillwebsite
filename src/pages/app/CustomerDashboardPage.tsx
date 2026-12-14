@@ -13,6 +13,9 @@ import {
   Smartphone,
 } from 'lucide-react';
 import { AppShell } from './AppShell';
+import { CustomerBillingPanel } from './CustomerBillingPanel';
+import { WorkspaceSettingsPanel } from './WorkspaceSettingsPanel';
+import { tenantSurfaceURL } from '@/lib/tenant-surface-url';
 import { HostedLoginRedirect } from '@/pages/auth/HostedLoginRedirect';
 import { useFeedback } from '@/components/ui/FeedbackProvider';
 import { ApiError, getDashboard, type DashboardResponse, type DashboardSurface } from '@/lib/api';
@@ -112,15 +115,7 @@ export function CustomerDashboardPage() {
     }
   };
 
-  const isSafeHttpsUrl = (raw?: string): boolean => {
-    if (!raw) return false;
-    try {
-      const parsed = new URL(raw);
-      return parsed.protocol === 'https:';
-    } catch {
-      return false;
-    }
-  };
+  const isSafeHttpsUrl = (raw?: string): boolean => tenantSurfaceURL(raw, data?.tenant?.slug) !== null;
 
   const handlePreviewSurface = (surface: DashboardSurface) => {
     if (!data?.tenant?.slug) return;
@@ -206,10 +201,10 @@ export function CustomerDashboardPage() {
             </div>
 
             <div className="rounded-xl bg-white border border-[#101820]/10 p-5 space-y-1.5">
-              <div className="text-xs font-medium text-[#64748B]">Branch Configuration</div>
+              <div className="text-xs font-medium text-[#64748B]">Onboarding configuration</div>
               <div className="text-base font-bold text-[#101820] truncate">{data.tenant?.branch_name}</div>
               <div className="text-xs font-mono-tabular text-[#475569]">
-                {data.tenant?.tables_count ?? 0} tables · {data.tenant?.menu_items?.length ?? 0} menu items · Staff PIN{' '}
+                {data.tenant?.tables_count ?? 0} tables · {data.tenant?.menu_items?.length ?? 0} menu items · Setup PIN{' '}
                 {data.tenant?.staff_pin_set ? 'Set' : 'Not set'}
               </div>
             </div>
@@ -223,7 +218,7 @@ export function CustomerDashboardPage() {
                 {data.tenant_url}
               </div>
               <p className="text-xs text-slate-300 leading-relaxed max-w-2xl">
-                Bookmark this address on counter terminals, kitchen screens, and waiter tablets. Staff authenticate with your branch PIN.
+                Bookmark the restaurant address on authorized devices. Operational access follows the restaurant system’s assigned roles and staff sign-in policy.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2.5 shrink-0">
@@ -231,6 +226,7 @@ export function CustomerDashboardPage() {
                 <>
                   <button
                     type="button"
+                    disabled={!isSafeHttpsUrl(data.tenant_url)}
                     onClick={() => void handleCopy('tenant-root', data.tenant_url!, 'Workspace URL')}
                     className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-white bg-white/10 hover:bg-white/15 border border-white/15 rounded-lg transition-colors cursor-pointer"
                   >
@@ -278,6 +274,9 @@ export function CustomerDashboardPage() {
               </span>
             </div>
           )}
+
+          {(!host.previewEnabled || host.isProductionDomain) && data.subscription && <CustomerBillingPanel subscription={data.subscription} />}
+          {(!host.previewEnabled || host.isProductionDomain) && <WorkspaceSettingsPanel data={data} />}
 
           {/* Dynamic 5-Surface App Launcher */}
           <section aria-label="Restaurant App Launcher" className="space-y-4">
@@ -349,6 +348,7 @@ export function CustomerDashboardPage() {
                         ) : null}
                         <button
                           type="button"
+                          disabled={!isSafeHttpsUrl(surface.url)}
                           onClick={() => void handleCopy(surface.id, surface.url, `${surface.product} link`)}
                           className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#101820] bg-[#F7F8F3] hover:bg-[#EAECE3] rounded-lg border border-[#101820]/12 transition-colors cursor-pointer"
                         >
