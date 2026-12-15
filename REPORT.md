@@ -6,6 +6,7 @@ Base: main @ e98d017c453d79b544e44b1c32b238aca93c7b0a
 First theme implementation: 140f90261b4615d0a5dbd4355bf441e89a4d7b1f
 Onboarding/admin continuation: e7184ecce18873b78eed656cc8f1a27726a8a088
 Visual polish: 8d84d0cefddf5db7413e4ec45d88db7df5ea9186
+Mobile auth gutter refinement: 92d5a811f0299a31fd865f122b3f462559554406
 Final report update: this commit.
 
 ## Scope and guardrails
