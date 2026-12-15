@@ -1,5 +1,50 @@
 # Zill Bill delivery report — 2026-12-15
 
+## Tenant mutation confirmation and recovery UI — source delivered, Muse gate pending
+
+Repository: asadchoudharry/zillbillwebsite.
+Branch: chatgpt/admin-reader-retirement.
+Preserved demo-status mutation parent: 778b0ffe7696304b523e301b243a7534a18cbe8f.
+Mutation API/UI implementation: 73c98180b099ae1e066336c508266fe5c6aa4869.
+Unconfirmed-result list/drawer refresh: 928c4ac13a4b59ccbc3f8e8f1a544c737ff6e332.
+Suspended-filter correction: 9c6e5bbb3f4efad2fbfac802db636d14a906dc8c.
+Paired engine branch: asadchoudharry/zillbill-engine@d4edf9c395cfa66b864a93701b6e4a932532f0c2.
+
+### Delivered
+
+- New admin-tenant-mutations helper accepts only a response with confirmed:true, matching slug, and expected tenant access/subscription state.
+- Suspend, activate and extend-trial API functions return typed ConfirmedTenantMutation results and reject malformed, missing, false or mismatched confirmations with ApiError 502. Preview mutations return explicit simulated confirmation and now match engine semantics for suspend, activate and period extension.
+- AdminTenantsPage checks confirmation before showing success. On an unconfirmed/error outcome it reloads both the tenant list and selected drawer; it never treats an HTTP/network failure as proof of rollback.
+- Suspended filter now matches tenant_status='suspended' as well as subscription_status='suspended', reflecting the engine's separation between tenant access and subscription lifecycle.
+
+### Files changed
+
+- package.json
+- src/lib/admin-tenant-mutations.ts
+- src/lib/api.ts
+- src/pages/admin/AdminTenantsPage.tsx
+- tests/admin-tenant-mutations.test.mjs
+
+### Verification
+
+- GitHub implementation commits and final branch ref: PASS.
+- Node v22.16.0 focused tests: 2 PASS, 0 FAIL, 0 SKIP.
+- Strict TypeScript helper check: PASS.
+- Exact committed helper/test blobs matched local git hash-object: PASS.
+- Full website build/typecheck/lint: NOT RUN.
+- React/browser, BFF/proxy and live API acceptance: NOT RUN.
+- Production deployment: NOT RUN.
+
+### Limits and next queue
+
+The tests cover the pure response-validation helper; full API/page integration and actual preview/live behavior remain for Muse. A response lost after a server commit remains unconfirmed until list/detail refresh succeeds. No POS repository, Keycloak realm or Operqon configuration changed. Next queue is the paired engine TenantBySlug error-aware lookup described in the engine REPORT. Muse gates, merges and deploys.
+
+---
+
+## Previous delivery history (preserved)
+
+# Zill Bill delivery report — 2026-12-15
+
 ## Error-aware master-admin demo lead status mutations — source delivered, Muse gate pending
 
 Branch: chatgpt/demo-status-mutations.
