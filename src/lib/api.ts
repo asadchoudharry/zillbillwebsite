@@ -1058,3 +1058,29 @@ export function getCustomerSecurityEvents(limit = 25): Promise<{ events: Custome
   requireLiveAccountServices();
   return requestJson('/api/v1/customer/security-events?limit=' + encodeURIComponent(String(limit)));
 }
+
+export type ReminderDeliveryStatus = 'queued' | 'sending' | 'sent' | 'failed' | 'uncertain' | 'suppressed';
+export interface AdminReminderDelivery {
+  id: string;
+  invoice_id?: string;
+  restaurant_name: string;
+  kind: string;
+  status: ReminderDeliveryStatus;
+  created_at: string;
+  attempt_count: number;
+  last_attempt_at?: string;
+  next_attempt_at?: string;
+  sent_at?: string;
+  last_outcome?: string;
+}
+export interface AdminReminderDeliveryResponse {
+  reminders: AdminReminderDelivery[];
+  has_more: boolean;
+  mailer_configured: boolean;
+}
+
+export function getAdminReminderDelivery(status: ReminderDeliveryStatus | '', offset: number, limit = 25): Promise<AdminReminderDeliveryResponse> {
+  if (isPreviewActive()) throw new ApiError(503, 'Live billing reminder delivery is not available in preview.');
+  const query = new URLSearchParams({ status, offset: String(offset), limit: String(limit) });
+  return requestJson('/api/v1/admin/reminder-delivery?' + query.toString());
+}
