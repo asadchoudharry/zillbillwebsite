@@ -1,6 +1,6 @@
 import type { BillingDiagnosticIssue } from './billing-diagnostics';
 import { getHostContext } from './host';
-import { demoPagePath, validDemoPage, type DemoPageStatus } from './admin-demo-page';
+import { demoPagePath, validDemoPage, validDemoStatusMutation, type DemoPageStatus } from './admin-demo-page';
 import { executeBillingRun, type BillingRunOutcome } from './billing-run';
 
 export class ApiError extends Error {
@@ -930,15 +930,23 @@ export async function getAdminDemoRequests(limit = 100, offset = 0, status: Demo
   return data as AdminDemoPageResponse;
 }
 
+export interface AdminDemoStatusMutationResponse {
+  demo_request: AdminDemoRequest;
+  confirmed: true;
+}
 export async function updateAdminDemoRequestStatus(
   id: string,
   status: DemoRequestStatus
-): Promise<{ demo_request: AdminDemoRequest }> {
+): Promise<AdminDemoStatusMutationResponse> {
   if (isPreviewActive()) throw new ApiError(503, 'Live demo request updates are not available in preview.');
-  return requestJson(`/api/v1/admin/demo-requests/${encodeURIComponent(id)}/status`, {
+  const data = await requestJson<unknown>(`/api/v1/admin/demo-requests/${encodeURIComponent(id)}/status`, {
     method: 'POST',
     body: { status },
   });
+  if (!validDemoStatusMutation(data, id, status)) {
+    throw new ApiError(502, 'The server did not confirm the requested lead status.');
+  }
+  return data as AdminDemoStatusMutationResponse;
 }
 
 export async function runAdminBillingCycle(): Promise<BillingRunOutcome> {

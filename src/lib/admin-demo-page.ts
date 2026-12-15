@@ -35,3 +35,25 @@ export function validDemoPage(data: unknown, limit: number, offset: number): boo
   }
   return true;
 }
+
+export function validDemoStatusMutation(data: unknown, id: string, status: string): boolean {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return false;
+  const result = data as Record<string, unknown>;
+  if (result.confirmed !== true || !result.demo_request ||
+      typeof result.demo_request !== 'object' || Array.isArray(result.demo_request)) return false;
+  const lead = result.demo_request as Record<string, unknown>;
+  return lead.id === id && lead.status === status;
+}
+
+export function demoStatusFailureMessage(status?: number): string {
+  switch (status) {
+    case 400:
+      return 'Status was not changed. Choose New, Contacted or Closed.';
+    case 404:
+      return 'This lead no longer exists. The list is being refreshed.';
+    case 503:
+      return 'The lead store is unavailable. The saved status could not be confirmed; check the refreshed record before retrying.';
+    default:
+      return 'The status change could not be confirmed. The list is being refreshed.';
+  }
+}

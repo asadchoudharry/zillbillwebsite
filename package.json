@@ -9,7 +9,7 @@
     "start": "node server.ts",
     "lint": "tsc --noEmit",
     "test:auth": "node --experimental-strip-types --test tests/auth-routing.test.mjs tests/tenant-surface-url.test.mjs",
-    "test:admin": "node --experimental-strip-types --test tests/admin-demo-page.test.mjs",
+    "test:admin": "node --experimental-strip-types --test tests/admin-demo-page.test.mjs tests/demo-status-mutation.test.mjs",
     "test:billing": "node --experimental-strip-types --test tests/invoice-statement.test.mjs tests/reminder-delivery.test.mjs tests/billing-diagnostics.test.mjs tests/billing-run.test.mjs"
   },
   "dependencies": {

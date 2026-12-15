@@ -3,13 +3,14 @@ import { AlertCircle, RefreshCw, Search } from 'lucide-react';
 import { AdminLayout } from './AdminLayout';
 import { useFeedback } from '@/components/ui/FeedbackProvider';
 import {
+  ApiError,
   getAdminDemoRequests,
   updateAdminDemoRequestStatus,
   type AdminDemoRequest,
   type DemoRequestStatus,
 } from '@/lib/api';
 import { formatDateTimeShort } from '@/lib/money';
-import { demoPagePath } from '@/lib/admin-demo-page';
+import { demoPagePath, demoStatusFailureMessage } from '@/lib/admin-demo-page';
 
 type LeadFilter = 'all' | DemoRequestStatus;
 const pageSize = 25;
@@ -76,12 +77,12 @@ export function AdminDemoRequestsPage() {
     setBusyId(lead.id);
     try {
       const res = await updateAdminDemoRequestStatus(lead.id, nextStatus);
-      if (res.demo_request?.id !== lead.id || res.demo_request.status !== nextStatus) {
+      if (res.confirmed !== true || res.demo_request?.id !== lead.id || res.demo_request.status !== nextStatus) {
         throw new Error('Unexpected status response.');
       }
       toast.success(`${lead.restaurant_name} moved to ${nextStatus}.`);
-    } catch {
-      toast.error('Unable to confirm the status change. Refreshing current records.');
+    } catch (err) {
+      toast.error(demoStatusFailureMessage(err instanceof ApiError ? err.status : undefined));
     } finally {
       const refreshed = await loadLeads();
       if (refreshed && refreshed.count === 0 && offset > 0) {
