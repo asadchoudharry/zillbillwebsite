@@ -26,7 +26,7 @@ function eventLabel(action: string): string {
 }
 
 export function AccountManagementPanel() {
-  const { session, refreshSession } = useAuth();
+  const { refreshSession } = useAuth();
   const [profile, setProfile] = useState<CustomerProfile | null>(null);
   const [displayName, setDisplayName] = useState('');
   const [phone, setPhone] = useState('');
@@ -50,6 +50,8 @@ export function AccountManagementPanel() {
       ]);
       setSessions(sessionResult.sessions);
       setEvents(eventResult.events);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to refresh security activity.');
     } finally {
       setActivityLoading(false);
     }
