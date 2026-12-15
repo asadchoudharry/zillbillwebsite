@@ -247,7 +247,7 @@ export function OnboardingPage() {
                       ? 'bg-[#101820] text-white border-[#101820]'
                       : done
                         ? 'bg-white text-[#101820] border-[#101820]/15 hover:border-[#101820]/35 cursor-pointer'
-                        : 'bg-[#F7F8F3] text-[#64748B] border-[#101820]/8 cursor-not-allowed'
+                        : 'bg-[#F8FAFC] text-[#64748B] border-[#101820]/8 cursor-not-allowed'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
@@ -263,7 +263,7 @@ export function OnboardingPage() {
           })}
         </ol>
 
-        <form onSubmit={handleLaunch} className="rounded-2xl bg-white border border-[#101820]/12 p-6 sm:p-8 space-y-7">
+        <form onSubmit={handleLaunch} className="zb-onboarding-form rounded-2xl bg-white border border-slate-200 p-5 sm:p-8 space-y-7">
           {/* STEP 1: Choose Plan */}
           {step === 0 && (
             <div className="space-y-6">
@@ -286,7 +286,7 @@ export function OnboardingPage() {
                       className={`text-left p-5 rounded-xl border transition-all flex flex-col justify-between gap-4 cursor-pointer ${
                         isSelected
                           ? 'bg-[#101820] text-white border-[#101820]'
-                          : 'bg-[#F7F8F3] text-[#101820] border-[#101820]/12 hover:border-[#101820]/35'
+                          : 'bg-[#F8FAFC] text-[#101820] border-[#101820]/12 hover:border-[#101820]/35'
                       }`}
                     >
                       <div className="space-y-2">
@@ -319,7 +319,7 @@ export function OnboardingPage() {
                 })}
               </div>
 
-              <label className="flex items-start gap-3 p-4 rounded-xl bg-[#F7F8F3] border border-[#101820]/10 cursor-pointer">
+              <label className="flex items-start gap-3 p-4 rounded-xl bg-[#F8FAFC] border border-[#101820]/10 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={sendqonAddon}
@@ -370,7 +370,7 @@ export function OnboardingPage() {
                     value={restaurantName}
                     onChange={(e) => setRestaurantName(e.target.value)}
                     placeholder="e.g. Spice House Kitchen"
-                    className="w-full min-h-[44px] px-3.5 py-2.5 text-sm bg-white border border-[#101820]/18 rounded-lg"
+                    className="w-full min-h-[44px] px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-lg"
                   />
                 </div>
 
@@ -384,7 +384,7 @@ export function OnboardingPage() {
                     value={ownerName}
                     onChange={(e) => setOwnerName(e.target.value)}
                     placeholder="Full name"
-                    className="w-full min-h-[44px] px-3.5 py-2.5 text-sm bg-white border border-[#101820]/18 rounded-lg"
+                    className="w-full min-h-[44px] px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-lg"
                   />
                 </div>
 
@@ -399,7 +399,7 @@ export function OnboardingPage() {
                     value={branchName}
                     onChange={(e) => setBranchName(e.target.value)}
                     placeholder="e.g. Gulberg Main Branch"
-                    className="w-full min-h-[44px] px-3.5 py-2.5 text-sm bg-white border border-[#101820]/18 rounded-lg"
+                    className="w-full min-h-[44px] px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-lg"
                   />
                 </div>
 
@@ -415,7 +415,7 @@ export function OnboardingPage() {
                     required
                     value={tablesCount}
                     onChange={(e) => setTablesCount(e.target.value)}
-                    className="w-full min-h-[44px] px-3.5 py-2.5 text-sm font-mono-tabular bg-white border border-[#101820]/18 rounded-lg"
+                    className="w-full min-h-[44px] px-3.5 py-2.5 text-sm font-mono-tabular bg-white border border-slate-200 rounded-lg"
                   />
                   <p className="text-[11px] text-[#64748B] mt-1">Use 0 for pure takeaway or cloud kitchen setups.</p>
                 </div>
@@ -436,7 +436,7 @@ export function OnboardingPage() {
                 <button
                   type="button"
                   onClick={addMenuRow}
-                  className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#101820] bg-[#F7F8F3] hover:bg-[#EAECE3] border border-[#101820]/15 rounded-lg cursor-pointer"
+                  className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#101820] bg-[#F8FAFC] hover:bg-[#EAECE3] border border-[#101820]/15 rounded-lg cursor-pointer"
                 >
                   <Plus className="w-4 h-4" aria-hidden="true" />
                   <span>Add Item</span>
@@ -447,7 +447,7 @@ export function OnboardingPage() {
                 {menuRows.map((row, index) => (
                   <div
                     key={row.id}
-                    className="grid grid-cols-12 gap-2.5 items-center p-3 rounded-xl bg-[#F7F8F3] border border-[#101820]/10"
+                    className="grid grid-cols-12 gap-2.5 items-center p-3 rounded-xl bg-[#F8FAFC] border border-[#101820]/10"
                   >
                     <div className="col-span-12 sm:col-span-7">
                       <label htmlFor={`menu-name-${row.id}`} className="sr-only">
@@ -529,7 +529,7 @@ export function OnboardingPage() {
               </div>
 
               {/* Clean Review Summary */}
-              <div className="p-5 rounded-xl bg-[#F7F8F3] border border-[#101820]/10 grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+              <div className="p-5 rounded-xl bg-[#F8FAFC] border border-[#101820]/10 grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
                 <div>
                   <div className="text-[#64748B]">Selected Plan</div>
                   <div className="font-bold text-[#101820] mt-0.5">
@@ -573,7 +573,7 @@ export function OnboardingPage() {
                 setStep((prev) => Math.max(0, prev - 1));
               }}
               disabled={step === 0 || submitting}
-              className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-[#101820] bg-white hover:bg-[#F7F8F3] border border-[#101820]/15 rounded-lg disabled:opacity-40 cursor-pointer"
+              className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-[#101820] bg-white hover:bg-[#F8FAFC] border border-[#101820]/15 rounded-lg disabled:opacity-40 cursor-pointer"
             >
               <ArrowLeft className="w-4 h-4" aria-hidden="true" />
               <span>Back</span>

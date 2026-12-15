@@ -48,7 +48,7 @@ export function AdminLayout({ title, subtitle, action, children }: AdminLayoutPr
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#F7F8F3] flex items-center justify-center p-4">
+      <div className="zb-admin-shell zb-admin-gate min-h-screen bg-[#F8FAFC] flex items-center justify-center p-4">
         <div className="w-full max-w-sm rounded-2xl bg-white border border-[#101820]/10 p-8 text-center space-y-3">
           <div className="h-5 w-32 bg-[#101820]/10 rounded mx-auto animate-pulse" />
           <div className="h-4 w-48 bg-[#101820]/8 rounded mx-auto animate-pulse" />
@@ -60,7 +60,7 @@ export function AdminLayout({ title, subtitle, action, children }: AdminLayoutPr
   // Gate 1: Unauthenticated -> Login Gate returning straight to /admin
   if (!session.authenticated) {
     return (
-      <div className="min-h-screen bg-[#F7F8F3] flex items-center justify-center p-4">
+      <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center p-4">
         <div className="w-full max-w-md rounded-2xl bg-white border border-[#101820]/12 p-8 space-y-6 shadow-[0_12px_32px_rgba(16,24,32,0.06)]">
           <div className="flex items-center justify-between">
             <img src={BRAND_ASSETS.logoPrimary} alt="Zill Bill" className="h-7 w-auto" />
@@ -91,7 +91,7 @@ export function AdminLayout({ title, subtitle, action, children }: AdminLayoutPr
   // Gate 2: Logged in as regular customer -> Clean "Master admin only" screen
   if (!session.master_admin) {
     return (
-      <div className="min-h-screen bg-[#F7F8F3] flex items-center justify-center p-4">
+      <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center p-4">
         <div className="w-full max-w-md rounded-2xl bg-white border border-[#101820]/12 p-8 space-y-6 text-center">
           <div className="w-12 h-12 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 flex items-center justify-center mx-auto">
             <ShieldAlert className="w-6 h-6" aria-hidden="true" />
@@ -113,7 +113,7 @@ export function AdminLayout({ title, subtitle, action, children }: AdminLayoutPr
             <button
               type="button"
               onClick={() => void handleLogout()}
-              className="flex-1 min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-[#101820] bg-white hover:bg-[#F7F8F3] rounded-lg border border-[#101820]/15 cursor-pointer"
+              className="flex-1 min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-[#101820] bg-white hover:bg-[#F8FAFC] rounded-lg border border-[#101820]/15 cursor-pointer"
             >
               <LogOut className="w-4 h-4" aria-hidden="true" />
               <span>Log out</span>
@@ -125,9 +125,9 @@ export function AdminLayout({ title, subtitle, action, children }: AdminLayoutPr
   }
 
   return (
-    <div className="min-h-screen bg-[#F7F8F3] text-[#101820] flex pb-16 lg:pb-0">
+    <div className="zb-admin-shell min-h-screen bg-[#F8FAFC] text-slate-900 flex pb-16 lg:pb-0">
       {/* Desktop Midnight Ink Sidebar */}
-      <aside className="hidden lg:flex lg:flex-col lg:w-[252px] lg:shrink-0 bg-[#101820] text-white border-r border-white/10">
+      <aside className="zb-admin-sidebar hidden lg:flex lg:flex-col lg:w-[252px] lg:shrink-0 bg-[#101820] text-white border-r border-white/10">
         <div className="h-[68px] px-6 flex items-center justify-between border-b border-white/10">
           <Link to="/admin" aria-label="Zill Bill Super Admin Home" className="inline-flex items-center">
             <img src={BRAND_ASSETS.logoReversedWhite} alt="Zill Bill" className="h-6 w-auto" />
@@ -146,7 +146,7 @@ export function AdminLayout({ title, subtitle, action, children }: AdminLayoutPr
                 to={item.to}
                 className={`min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors ${
                   active
-                    ? 'bg-white/10 text-[#C8F546]'
+                    ? 'bg-[#C8F546] text-[#101820] shadow-sm'
                     : 'text-slate-300 hover:bg-white/5 hover:text-white'
                 }`}
               >
@@ -185,7 +185,7 @@ export function AdminLayout({ title, subtitle, action, children }: AdminLayoutPr
 
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="sticky top-0 z-30 h-[68px] bg-white/95 backdrop-blur-sm border-b border-[#101820]/10 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+        <header className="zb-admin-header sticky top-0 z-30 h-[68px] bg-white/95 backdrop-blur-sm border-b border-slate-200 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
@@ -214,7 +214,7 @@ export function AdminLayout({ title, subtitle, action, children }: AdminLayoutPr
           </div>
         </header>
 
-        <main className="flex-1 px-4 sm:px-6 lg:px-8 py-6 sm:py-8 max-w-[1320px] w-full mx-auto space-y-6">
+        <main className="zb-admin-content flex-1 px-4 sm:px-6 lg:px-8 py-6 sm:py-8 max-w-[1320px] w-full mx-auto space-y-6">
           {subtitle && <p className="text-sm text-[#475569]">{subtitle}</p>}
           <AccountSecurityNotice />
           {children}
@@ -224,7 +224,7 @@ export function AdminLayout({ title, subtitle, action, children }: AdminLayoutPr
       {/* Mobile Bottom Nav */}
       <nav
         aria-label="Mobile admin navigation"
-        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#101820] border-t border-white/10 grid grid-cols-5"
+        className="zb-admin-mobile-nav lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#101820] border-t border-white/10 grid grid-cols-5"
       >
         {ADMIN_NAV_ITEMS.map((item) => {
           const Icon = item.icon;
@@ -270,7 +270,7 @@ export function AdminLayout({ title, subtitle, action, children }: AdminLayoutPr
                     to={item.to}
                     onClick={() => setMobileOpen(false)}
                     className={`min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium ${
-                      active ? 'bg-white/10 text-[#C8F546]' : 'text-slate-300'
+                      active ? 'bg-[#C8F546] text-[#101820] shadow-sm' : 'text-slate-300'
                     }`}
                   >
                     <Icon className="w-4 h-4" aria-hidden="true" />
