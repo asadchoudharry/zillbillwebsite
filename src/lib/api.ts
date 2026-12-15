@@ -894,7 +894,8 @@ export async function extendAdminTenantTrial(slug: string, days: number): Promis
     }
     const found = previewStore.tenants.find((t) => t.slug === slug);
     if (!found) throw new ApiError(404, 'Tenant not found');
-    const baseMs = Math.max(Date.now(), new Date(found.current_period_end || found.trial_ends_at).getTime());
+    const periodEndMs = Date.parse(found.current_period_end || found.trial_ends_at);
+    const baseMs = Number.isFinite(periodEndMs) ? Math.max(Date.now(), periodEndMs) : Date.now();
     const next = new Date(baseMs + days * 86400000).toISOString();
     found.trial_ends_at = next;
     found.current_period_end = next;

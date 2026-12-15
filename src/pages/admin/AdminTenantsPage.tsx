@@ -91,6 +91,17 @@ export function AdminTenantsPage() {
     setTenants((prev) => prev.map((t) => (t.slug === updated.slug ? updated : t)));
   };
 
+  const refreshTenantAfterUnconfirmedMutation = async (slug: string) => {
+    await loadTenants();
+    try {
+      const latest = await getAdminTenantDetail(slug);
+      syncUpdatedTenant(latest.tenant);
+    } catch {
+      // The list refresh already surfaced its own failure state. Keep the
+      // last known drawer data rather than claiming the mutation rolled back.
+    }
+  };
+
   const handleSuspend = async (tenant: AdminTenantView) => {
     const ok = await confirm({
       title: `Suspend ${tenant.restaurant_name}?`,
@@ -107,7 +118,7 @@ export function AdminTenantsPage() {
       toast.success(`${tenant.restaurant_name} has been suspended.`);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Suspend action failed.');
-      await loadTenants();
+      await refreshTenantAfterUnconfirmedMutation(tenant.slug);
     } finally {
       setActionBusy(false);
     }
@@ -129,7 +140,7 @@ export function AdminTenantsPage() {
       toast.success(`${tenant.restaurant_name} is now active.`);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Activate action failed.');
-      await loadTenants();
+      await refreshTenantAfterUnconfirmedMutation(tenant.slug);
     } finally {
       setActionBusy(false);
     }
@@ -178,7 +189,7 @@ export function AdminTenantsPage() {
       toast.success(`Trial extended by ${days} days for ${tenant.restaurant_name}.`);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Could not extend trial.');
-      await loadTenants();
+      await refreshTenantAfterUnconfirmedMutation(tenant.slug);
     } finally {
       setActionBusy(false);
     }
