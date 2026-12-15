@@ -198,7 +198,9 @@ export function AdminTenantsPage() {
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return tenants.filter((t) => {
-      if (filter !== 'all' && t.subscription_status !== filter) return false;
+      if (filter === 'suspended') {
+        if (t.tenant_status !== 'suspended' && t.subscription_status !== 'suspended') return false;
+      } else if (filter !== 'all' && t.subscription_status !== filter) return false;
       if (!q) return true;
       return (
         t.restaurant_name.toLowerCase().includes(q) ||
