@@ -1,5 +1,56 @@
 # Zill Bill delivery report — 2026-12-15
 
+## Master-admin billing-run partial-commit result handling — source delivered, Muse gate pending
+
+Branch: chatgpt/billing-run-results.
+Website parent preserved: 015042366a35ea24dd33945b66279c6c3f9aa860.
+Website implementation and tests: f2a91a1c562e4a883c0a5df9619b1290e7eb65d5.
+Engine unchanged: asadchoudharry/zillbill-engine@07701dd0351652ff143ce76b6f3db93583aae36e (chatgpt/legacy-billing-diagnostics). Existing transactional billing endpoint contract verified in that source.
+
+### Delivered
+
+- Endpoint-specific, typed response handling for POST /api/v1/admin/billing/run; ordinary requestJson behavior unchanged. Only HTTP 200 with four valid nonnegative safe-integer counters and absent/zero failed, or HTTP 503 with the same counters and positive failed, establishes acknowledged counts.
+- Distinguish completed, incomplete (including zero acknowledged changes), unknown, rejected (401/403), and preview not-started outcomes. No invented zero totals on malformed or missing replies. Unknown outcomes do not imply rollback.
+- Exactly one same-origin POST per confirmed UI action; no automatic mutation retries, redirect errors treated as unknown. Local ref guard prevents duplicate confirmation or in-flight submission from this mounted page.
+- Accessible result panel shows all four acknowledged counters plus unconfirmed work units, with explicit caution that those units may have committed. Result remains visible while overview statistics reload or fail.
+- Reload statistics after complete, incomplete and unknown results; read-request sequence guard discards older overlapping KPI results. Auth rejection and preview do not initiate an additional refresh. Only a confirmed successful response triggers success toast.
+- Removed fabricated successful billing counts from preview. Preview does not perform live billing execution.
+- No engine/schema, payment policy, native POS, tenant credentials, Keycloak or Operqon changes.
+
+### Changed files
+
+package.json
+src/lib/api.ts
+src/lib/billing-run.ts
+src/pages/admin/AdminOverviewPage.tsx
+src/pages/admin/BillingRunResultPanel.tsx
+tests/billing-run.test.mjs
+REPORT.md
+
+### Verification
+
+- Remote implementation commit and feature branch head/parent verified: PASS.
+- Local git hash-object matched committed helper 7853e8b80284c90a6adbf538e4394b96a3d61e58 and test 5a85d03d15b3499c8c8072cf8472790c5c9c077b.
+- Node v22.16.0: node --experimental-strip-types --test tests/billing-run.test.mjs: 8 PASS, 0 FAIL, 0 SKIP. Actual execution of copied, hash-verified committed helper/test with injected fetch and Response objects. Covers valid 200/503, zero acknowledged changes, invalid counters/contradictory status, request contract, network/JSON/proxy failures, auth rejection, refresh decision and preview.
+- TypeScript 5.8.3: tsc --noEmit --strict --noUnusedLocals --noUnusedParameters --target ES2022 --module ESNext --lib ES2022,DOM src/lib/billing-run.ts: PASS, exit 0.
+- Full website dependency install, lint/build and React/browser interaction (confirmation lock, result rendering and refresh error/race behavior): NOT RUN. Local github.com DNS lookup returned no address; full checkout not attempted.
+- Integrated engine/proxy 200/503/502 and real master-admin authorization: NOT RUN. No live billing operation initiated. Engine unchanged; Go/PostgreSQL gates from prior delivery remain pending.
+- Production deployment: NOT RUN.
+
+### Decisions and limits
+
+Treating ambiguous replies as unknown rather than failure/rollback is intentional. Result is retained within the mounted overview page, not a durable billing-run history; the existing endpoint returns no run ID. UI duplicate guard is local, not cross-tab or server-wide locking; the existing engine handles its own concurrency. The existing proxy timeout remains unchanged, so a long billing run may produce an unknown outcome; a later stats refresh is only a snapshot, not proof the run has ended. No mutation retry is automatic. Muse must verify the production-compatible build and actual admin/browser/proxy flow on paired heads.
+
+### Next queue
+
+Next independent source slice: snapshot-consistent master-admin KPI retrieval with explicit error propagation. Engine AdminStats currently reads tenant views, AdminList and demo counters separately; pending demos are counted only within DemoRequestList(500), and the endpoint always returns HTTP 200. Replace capped and silently empty metrics with consistent, error-aware read-only aggregates, preserve existing metric semantics unless a policy decision is needed, and add JSON/PostgreSQL parity and error regression tests. POS SSO, verified email migration, and automatic plan activation/proration remain contract-dependent. Muse gates, merges and deploys.
+
+---
+
+## Previous delivery (preserved)
+
+# Zill Bill delivery report — 2026-12-15
+
 ## Legacy billing consistency diagnostics — source delivered, Muse gate pending
 
 Branch: chatgpt/legacy-billing-diagnostics.
