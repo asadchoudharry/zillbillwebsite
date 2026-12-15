@@ -1,5 +1,35 @@
 # Zill Bill delivery report — 2026-12-15
 
+## Billing reminder delivery visibility — source delivered, Muse gate pending
+
+Branch: chatgpt/billing-reminder-delivery.
+Preserved invoice-statements parent: bdbf7eb38237aa7297e9462967606dd8538d3aa6.
+Website implementation: d42b63f804f97638386cee16e0dc401a2dc2dbe5.
+Paired engine implementation: asadchoudharry/zillbill-engine@49186cd83a80e886b28bc950c7858ec439fc5536; engine regression commit fd47196f03d3b81c0d7830543ffda19e5e5aba69.
+
+Master-admin invoices page mounts ReminderDeliveryPanel. It uses the actual paginated, filterable GET /api/v1/admin/reminder-delivery endpoint; shows configuration presence, status, safe outcome, attempt count and timing; distinguishes acceptance from inbox delivery; handles loading/error/empty states and avoids fake preview data. Existing brand colors and invoice actions retained. Read-only screen with no manual resend button or payment/plan mutation.
+
+Files: src/lib/api.ts, src/lib/reminder-delivery.ts, src/pages/admin/AdminInvoicesPage.tsx, src/pages/admin/ReminderDeliveryPanel.tsx, tests/reminder-delivery.test.mjs, package.json, REPORT.md.
+
+### Evidence
+
+- Remote feature commit/source files pushed: PASS, subject to final ref verification after report commit.
+- Exact committed helper/test copied locally; git hash-object matches 67411e19d2cfa6e72149d1c365eec7123f8d037d and de4b502a766f0352454f16d7a017dd28525fc05e.
+- Node v22.16.0, node --experimental-strip-types --test tests/reminder-delivery.test.mjs: 3 PASS, 0 FAIL, 0 SKIP.
+- tsc --noEmit --strict --target ES2022 --module ESNext src/lib/reminder-delivery.ts: PASS (exit 0).
+- Full website lint/build, actual admin authentication/API/proxy, mobile/browser screenshots: NOT RUN. Local checkout blocker remains assigned to Muse; getent hosts github.com returned no address, no full checkout attempted in this slice.
+- SMTP and production deployment: NOT RUN.
+
+### Boundaries and next queue
+
+Read-only operation; no original POS modification, new POS, commercial policy changes, login-email migration, or realm changes. Manual resend deliberately omitted because an unknown acceptance must first be reconciled. Next independent item in engine: transactional billing expiry/suspension/invoice/reminder creation. Muse must gate paired branches and avoid mixed-version reminder workers.
+
+---
+
+## Previous delivery (preserved)
+
+# Zill Bill delivery report — 2026-12-15
+
 ## Customer invoice statements — source delivered, Muse gate pending
 
 Branch: chatgpt/customer-invoice-statements.
