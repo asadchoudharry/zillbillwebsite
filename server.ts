@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
 import type { Request, Response, NextFunction } from 'express';
+import { isInvoiceStatementPath, INVOICE_STATEMENT_CSP } from './src/lib/invoice-statement.ts';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT) || 3000;
@@ -232,9 +233,18 @@ async function createServer() {
   app.all(/^\/api\/v1(\/.*)?$/, async (req: Request, res: Response) => {
     const engineOrigin = getConfiguredEngineOrigin();
     const targetUrl = `${engineOrigin}${req.originalUrl}`;
+    // The owner statement is an HTML document, not a JSON API payload.
+    // Keep its document protections across the same-origin engine proxy.
+    const statementRequest = isInvoiceStatementPath(req.path);
+    if (statementRequest) {
+      res.setHeader('Cache-Control', 'no-store');
+      res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+      res.setHeader('Referrer-Policy', 'no-referrer');
+      res.setHeader('Content-Security-Policy', INVOICE_STATEMENT_CSP);
+    }
 
     const forwardHeaders: Record<string, string> = {
-      Accept: 'application/json',
+      Accept: statementRequest ? 'text/html, application/json' : 'application/json',
       'User-Agent': 'ZillBill-Frontend/1.0',
     };
 
@@ -268,6 +278,9 @@ async function createServer() {
 
       const contentType = upstream.headers.get('content-type');
       if (contentType) res.setHeader('Content-Type', contentType);
+      if (statementRequest && upstream.ok && contentType?.toLowerCase().startsWith('text/html')) {
+        res.setHeader('Content-Disposition', 'inline');
+      }
       const retryAfter = upstream.headers.get('retry-after');
       if (retryAfter) res.setHeader('Retry-After', retryAfter);
 

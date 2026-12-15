@@ -5,11 +5,24 @@ import {
   type InvoiceStatus, type PackagePlan, type PlanChangeRequest, type PlanId,
 } from '@/lib/api';
 import { formatDateShort, formatMonthlyPaisa, formatPaisa } from '@/lib/money';
+import { invoiceStatementPath } from '@/lib/invoice-statement';
 
 const PAGE_SIZE = 25;
 const button = 'min-h-11 rounded-lg border border-[#101820]/15 px-4 text-sm font-semibold disabled:opacity-50';
 const primary = button + ' bg-[#C8F546] text-[#101820]';
 const surface = 'rounded-xl border border-[#101820]/12 bg-white p-5 sm:p-6 space-y-4';
+
+function InvoiceStatementLink({ id }: { id: string }) {
+  const url = invoiceStatementPath(id);
+  if (!url) return <span className="text-xs text-[#64748B]">Statement unavailable</span>;
+  return <a
+    href={url}
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label={'Open printable statement for invoice ' + id + ' in a new tab'}
+    className="inline-flex min-h-11 items-center text-xs font-semibold underline underline-offset-2 text-[#101820] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#101820]"
+  >View statement (new tab)</a>;
+}
 
 export function CustomerBillingPanel({ subscription }: { subscription: DashboardSubscription }) {
   const [filter, setFilter] = useState<InvoiceStatus | ''>('');
@@ -116,7 +129,7 @@ export function CustomerBillingPanel({ subscription }: { subscription: Dashboard
     </section>
     <section className={surface} aria-label="Invoices and confirmed payment history">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div><h3 className="font-bold">Invoices & payments</h3><p className="text-sm text-[#64748B]">Payment history shows confirmed paid invoices, not bank transaction details.</p></div>
+        <div><h3 className="font-bold">Invoices & payments</h3><p className="text-sm text-[#64748B]">Payment history shows confirmed paid invoices, not bank transaction details. Open a statement to print or save a PDF copy.</p></div>
         <button className={button} onClick={() => setInvoiceVersion(v => v + 1)} disabled={invoiceLoading}>Refresh invoices</button>
       </div>
       <label className="block text-sm font-semibold">Invoice status
@@ -130,7 +143,7 @@ export function CustomerBillingPanel({ subscription }: { subscription: Dashboard
             <thead className="text-[#64748B]"><tr><th scope="col" className="py-2 pr-3">Reference / type</th><th scope="col" className="py-2 px-3">Billing period</th><th scope="col" className="py-2 px-3 text-right">Amount</th><th scope="col" className="py-2 px-3">Status</th><th scope="col" className="py-2 pl-3">Paid date</th></tr></thead>
             <tbody className="divide-y divide-[#101820]/10">
               {invoicePage.invoices.map(inv => <tr key={inv.id}>
-                <td className="py-3 pr-3"><p className="font-semibold break-all">{inv.id}</p><p className="text-xs capitalize text-[#64748B]">{inv.kind}</p></td>
+                <td className="py-3 pr-3"><p className="font-semibold break-all">{inv.id}</p><p className="text-xs capitalize text-[#64748B]">{inv.kind}</p><InvoiceStatementLink id={inv.id} /></td>
                 <td className="py-3 px-3 whitespace-nowrap">{formatDateShort(inv.period_start)} – {formatDateShort(inv.period_end)}</td>
                 <td className="py-3 px-3 text-right font-semibold whitespace-nowrap">{formatPaisa(inv.amount_paisa)}</td>
                 <td className="py-3 px-3 capitalize">{inv.status}</td><td className="py-3 pl-3 whitespace-nowrap">{formatDateShort(inv.paid_at)}</td>
