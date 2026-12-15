@@ -281,12 +281,10 @@
   transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
 }
 
-.zb-app-content article[class*="rounded-xl"]:hover,
-.zb-app-content article[class*="rounded-2xl"]:hover,
-.zb-app-content a[class*="rounded-xl"]:hover,
-.zb-admin-content article[class*="rounded-xl"]:hover,
-.zb-admin-content article[class*="rounded-2xl"]:hover,
-.zb-admin-content a[class*="rounded-xl"]:hover {
+.zb-app-content [class*="rounded-xl"][class*="bg-white"]:not(button):hover,
+.zb-app-content [class*="rounded-2xl"][class*="bg-white"]:not(button):hover,
+.zb-admin-content [class*="rounded-xl"][class*="bg-white"]:not(button):hover,
+.zb-admin-content [class*="rounded-2xl"][class*="bg-white"]:not(button):hover {
   border-color: #C8F546 !important;
   box-shadow: 0 12px 26px rgba(15, 23, 42, 0.075);
   transform: translateY(-2px);
@@ -404,12 +402,15 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .zb-app-content article[class*="rounded-xl"]:hover,
-  .zb-app-content article[class*="rounded-2xl"]:hover,
-  .zb-app-content a[class*="rounded-xl"]:hover,
-  .zb-admin-content article[class*="rounded-xl"]:hover,
-  .zb-admin-content article[class*="rounded-2xl"]:hover,
-  .zb-admin-content a[class*="rounded-xl"]:hover {
+  .zb-app-content [class*="rounded-xl"][class*="bg-white"]:not(button):hover,
+  .zb-app-content [class*="rounded-2xl"][class*="bg-white"]:not(button):hover,
+  .zb-admin-content [class*="rounded-xl"][class*="bg-white"]:not(button):hover,
+  .zb-admin-content [class*="rounded-2xl"][class*="bg-white"]:not(button):hover {
     transform: none;
   }
+}
+
+.zb-admin-gate > div {
+  border-color: #E2E8F0;
+  box-shadow: 0 16px 42px rgba(15, 23, 42, 0.07);
 }

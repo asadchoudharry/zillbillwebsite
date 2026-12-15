@@ -60,7 +60,7 @@ export function AdminLayout({ title, subtitle, action, children }: AdminLayoutPr
   // Gate 1: Unauthenticated -> Login Gate returning straight to /admin
   if (!session.authenticated) {
     return (
-      <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center p-4">
+      <div className="zb-admin-shell zb-admin-gate min-h-screen bg-[#F8FAFC] flex items-center justify-center p-4">
         <div className="w-full max-w-md rounded-2xl bg-white border border-[#101820]/12 p-8 space-y-6 shadow-[0_12px_32px_rgba(16,24,32,0.06)]">
           <div className="flex items-center justify-between">
             <img src={BRAND_ASSETS.logoPrimary} alt="Zill Bill" className="h-7 w-auto" />
@@ -91,7 +91,7 @@ export function AdminLayout({ title, subtitle, action, children }: AdminLayoutPr
   // Gate 2: Logged in as regular customer -> Clean "Master admin only" screen
   if (!session.master_admin) {
     return (
-      <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center p-4">
+      <div className="zb-admin-shell zb-admin-gate min-h-screen bg-[#F8FAFC] flex items-center justify-center p-4">
         <div className="w-full max-w-md rounded-2xl bg-white border border-[#101820]/12 p-8 space-y-6 text-center">
           <div className="w-12 h-12 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 flex items-center justify-center mx-auto">
             <ShieldAlert className="w-6 h-6" aria-hidden="true" />

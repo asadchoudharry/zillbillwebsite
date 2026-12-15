@@ -74,7 +74,7 @@ export function AppShell({ title, subtitle, children, hideSidebarNav = false }: 
           )}
 
           {hideSidebarNav && (
-            <div className="min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium bg-white/10 text-[#C8F546]">
+            <div className="min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium bg-[#C8F546] text-[#101820] shadow-sm">
               <Sparkles className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>Workspace Setup</span>
             </div>

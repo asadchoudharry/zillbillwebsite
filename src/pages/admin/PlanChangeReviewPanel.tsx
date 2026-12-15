@@ -53,7 +53,7 @@ export function PlanChangeReviewPanel({ invoices }: { invoices: AdminInvoiceView
         </div>
         {selected === row.id && <form onSubmit={decline} className="space-y-3">
           <label className="block text-sm font-semibold">Reason visible to customer<textarea className="block mt-1 w-full border rounded-lg p-3" rows={3} value={reason} onChange={e=>setReason(e.target.value)} required maxLength={500}/></label>
-          <div className="flex gap-3 flex-wrap"><button disabled={busy || !reason.trim()} className="min-h-11 px-4 bg-[#101820] text-white rounded-lg font-semibold text-sm">Confirm decline</button><button type="button" disabled={busy} onClick={()=>setSelected(null)} className="min-h-11 px-4 border rounded-lg text-sm">Cancel</button></div>
+          <div className="flex gap-3 flex-wrap"><button disabled={busy || !reason.trim()} className="min-h-11 px-4 bg-[#C8F546] hover:bg-[#D4FA63] text-[#101820] rounded-lg font-bold text-sm border border-[#C8F546] focus-visible:outline-2 focus-visible:outline-[#059669] focus-visible:outline-offset-2">Confirm decline</button><button type="button" disabled={busy} onClick={()=>setSelected(null)} className="min-h-11 px-4 border rounded-lg text-sm">Cancel</button></div>
         </form>}
       </div>;
     })}
