@@ -102,10 +102,12 @@ export function AdminTenantsPage() {
     setActionBusy(true);
     try {
       const res = await suspendAdminTenant(tenant.slug);
+      if (res.confirmed !== true) throw new Error('Suspension was not confirmed.');
       syncUpdatedTenant(res.tenant);
       toast.success(`${tenant.restaurant_name} has been suspended.`);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Suspend action failed.');
+      await loadTenants();
     } finally {
       setActionBusy(false);
     }
@@ -122,10 +124,12 @@ export function AdminTenantsPage() {
     setActionBusy(true);
     try {
       const res = await activateAdminTenant(tenant.slug);
+      if (res.confirmed !== true) throw new Error('Activation was not confirmed.');
       syncUpdatedTenant(res.tenant);
       toast.success(`${tenant.restaurant_name} is now active.`);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Activate action failed.');
+      await loadTenants();
     } finally {
       setActionBusy(false);
     }
@@ -169,10 +173,12 @@ export function AdminTenantsPage() {
     setActionBusy(true);
     try {
       const res = await extendAdminTenantTrial(tenant.slug, days);
+      if (res.confirmed !== true) throw new Error('Trial extension was not confirmed.');
       syncUpdatedTenant(res.tenant);
       toast.success(`Trial extended by ${days} days for ${tenant.restaurant_name}.`);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Could not extend trial.');
+      await loadTenants();
     } finally {
       setActionBusy(false);
     }

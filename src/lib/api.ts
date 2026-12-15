@@ -1,5 +1,6 @@
 import type { BillingDiagnosticIssue } from './billing-diagnostics';
 import { getHostContext } from './host';
+import { isConfirmedTenantMutation, type ConfirmedTenantMutation } from './admin-tenant-mutations';
 import { demoPagePath, validDemoPage, validDemoStatusMutation, type DemoPageStatus } from './admin-demo-page';
 import { executeBillingRun, type BillingRunOutcome } from './billing-run';
 
@@ -843,32 +844,49 @@ export async function getAdminTenantDetail(slug: string): Promise<{ tenant: Admi
   return requestJson(`/api/v1/admin/tenants/${encodeURIComponent(slug)}`);
 }
 
-export async function suspendAdminTenant(slug: string): Promise<{ tenant: AdminTenantView }> {
+export async function suspendAdminTenant(slug: string): Promise<ConfirmedTenantMutation<AdminTenantView>> {
   if (isPreviewActive()) {
     assertPreviewMasterAdmin();
     const found = previewStore.tenants.find((t) => t.slug === slug);
     if (!found) throw new ApiError(404, 'Tenant not found');
     found.tenant_status = 'suspended';
-    found.subscription_status = 'suspended';
-    return { tenant: { ...found } };
+    const result = { tenant: { ...found }, confirmed: true as const };
+    if (!isConfirmedTenantMutation<AdminTenantView>(result, slug, 'suspended')) {
+      throw new ApiError(502, 'Tenant suspension was not confirmed.');
+    }
+    return result;
   }
-  return requestJson(`/api/v1/admin/tenants/${encodeURIComponent(slug)}/suspend`, { method: 'POST' });
+  const result = await requestJson<unknown>(`/api/v1/admin/tenants/${encodeURIComponent(slug)}/suspend`, { method: 'POST' });
+  if (!isConfirmedTenantMutation<AdminTenantView>(result, slug, 'suspended')) {
+    throw new ApiError(502, 'Tenant suspension was not confirmed. Refresh before retrying.');
+  }
+  return result;
 }
 
-export async function activateAdminTenant(slug: string): Promise<{ tenant: AdminTenantView }> {
+export async function activateAdminTenant(slug: string): Promise<ConfirmedTenantMutation<AdminTenantView>> {
   if (isPreviewActive()) {
     assertPreviewMasterAdmin();
     const found = previewStore.tenants.find((t) => t.slug === slug);
     if (!found) throw new ApiError(404, 'Tenant not found');
     found.tenant_status = 'provisioned';
-    found.subscription_status = 'active';
-    found.current_period_end = new Date(Date.now() + 30 * 86400000).toISOString();
-    return { tenant: { ...found } };
+    if (found.subscription_status === 'expired') {
+      found.subscription_status = 'active';
+      found.current_period_end = new Date(Date.now() + 30 * 86400000).toISOString();
+    }
+    const result = { tenant: { ...found }, confirmed: true as const };
+    if (!isConfirmedTenantMutation<AdminTenantView>(result, slug, 'provisioned')) {
+      throw new ApiError(502, 'Tenant activation was not confirmed.');
+    }
+    return result;
   }
-  return requestJson(`/api/v1/admin/tenants/${encodeURIComponent(slug)}/activate`, { method: 'POST' });
+  const result = await requestJson<unknown>(`/api/v1/admin/tenants/${encodeURIComponent(slug)}/activate`, { method: 'POST' });
+  if (!isConfirmedTenantMutation<AdminTenantView>(result, slug, 'provisioned')) {
+    throw new ApiError(502, 'Tenant activation was not confirmed. Refresh before retrying.');
+  }
+  return result;
 }
 
-export async function extendAdminTenantTrial(slug: string, days: number): Promise<{ tenant: AdminTenantView }> {
+export async function extendAdminTenantTrial(slug: string, days: number): Promise<ConfirmedTenantMutation<AdminTenantView>> {
   if (isPreviewActive()) {
     assertPreviewMasterAdmin();
     if (!Number.isInteger(days) || days < 1 || days > 365) {
@@ -876,16 +894,26 @@ export async function extendAdminTenantTrial(slug: string, days: number): Promis
     }
     const found = previewStore.tenants.find((t) => t.slug === slug);
     if (!found) throw new ApiError(404, 'Tenant not found');
-    const baseMs = Math.max(Date.now(), new Date(found.trial_ends_at).getTime());
-    found.trial_ends_at = new Date(baseMs + days * 86400000).toISOString();
+    const baseMs = Math.max(Date.now(), new Date(found.current_period_end || found.trial_ends_at).getTime());
+    const next = new Date(baseMs + days * 86400000).toISOString();
+    found.trial_ends_at = next;
+    found.current_period_end = next;
     found.subscription_status = 'trial';
     found.tenant_status = 'provisioned';
-    return { tenant: { ...found } };
+    const result = { tenant: { ...found }, confirmed: true as const };
+    if (!isConfirmedTenantMutation<AdminTenantView>(result, slug, 'provisioned', 'trial')) {
+      throw new ApiError(502, 'Trial extension was not confirmed.');
+    }
+    return result;
   }
-  return requestJson(`/api/v1/admin/tenants/${encodeURIComponent(slug)}/extend-trial`, {
+  const result = await requestJson<unknown>(`/api/v1/admin/tenants/${encodeURIComponent(slug)}/extend-trial`, {
     method: 'POST',
     body: { days },
   });
+  if (!isConfirmedTenantMutation<AdminTenantView>(result, slug, 'provisioned', 'trial')) {
+    throw new ApiError(502, 'Trial extension was not confirmed. Refresh before retrying.');
+  }
+  return result;
 }
 
 export async function getAdminInvoices(): Promise<{ invoices: AdminInvoiceView[]; count: number }> {
