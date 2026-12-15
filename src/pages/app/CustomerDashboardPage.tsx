@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { AppShell } from './AppShell';
 import { CustomerBillingPanel } from './CustomerBillingPanel';
+import { AccountManagementPanel } from './AccountManagementPanel';
 import { WorkspaceSettingsPanel } from './WorkspaceSettingsPanel';
 import { tenantSurfaceURL } from '@/lib/tenant-surface-url';
 import { HostedLoginRedirect } from '@/pages/auth/HostedLoginRedirect';
@@ -277,6 +278,7 @@ export function CustomerDashboardPage() {
 
           {(!host.previewEnabled || host.isProductionDomain) && data.subscription && <CustomerBillingPanel subscription={data.subscription} />}
           {(!host.previewEnabled || host.isProductionDomain) && <WorkspaceSettingsPanel data={data} />}
+          {(!host.previewEnabled || host.isProductionDomain) && <AccountManagementPanel />}
 
           {/* Dynamic 5-Surface App Launcher */}
           <section aria-label="Restaurant App Launcher" className="space-y-4">

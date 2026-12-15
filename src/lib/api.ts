@@ -1003,3 +1003,58 @@ export function declineAdminPlanChange(id: string, reason: string): Promise<{ re
   requireLiveBilling();
   return requestJson('/api/v1/admin/plan-changes/' + encodeURIComponent(id) + '/decline', { method: 'POST', body: { reason } });
 }
+
+/* Owner identity and device security. All reads are account-scoped by the engine session. */
+export interface CustomerProfile {
+  email: string;
+  display_name: string;
+  phone: string;
+  email_verified: boolean;
+  has_password: boolean;
+  provider: 'zillbill' | 'rektrs_id' | string;
+  updated_at: string;
+}
+export interface ManagedCustomerSession {
+  id: string;
+  device: string;
+  current: boolean;
+  created_at: string;
+  last_seen_at: string;
+  expires_at: string;
+}
+export interface CustomerSecurityEvent {
+  action: string;
+  outcome: string;
+  created_at: string;
+}
+function requireLiveAccountServices() {
+  if (isPreviewActive()) throw new ApiError(503, 'Account security is not available in preview mode.');
+}
+export function getCustomerProfile(): Promise<{ profile: CustomerProfile }> {
+  requireLiveAccountServices();
+  return requestJson('/api/v1/customer/profile');
+}
+export function updateCustomerProfile(input: { display_name: string; phone: string }): Promise<{ profile: CustomerProfile }> {
+  requireLiveAccountServices();
+  return requestJson('/api/v1/customer/profile', { method: 'PUT', body: input });
+}
+export function getCustomerSessions(): Promise<{ sessions: ManagedCustomerSession[] }> {
+  requireLiveAccountServices();
+  return requestJson('/api/v1/customer/sessions');
+}
+export function revokeCustomerSession(id: string): Promise<{ revoked: boolean; current_session_revoked: boolean }> {
+  requireLiveAccountServices();
+  return requestJson('/api/v1/customer/sessions/' + encodeURIComponent(id), { method: 'DELETE' });
+}
+export function revokeOtherCustomerSessions(): Promise<{ revoked: number; current_session_preserved: boolean }> {
+  requireLiveAccountServices();
+  return requestJson('/api/v1/customer/sessions', { method: 'DELETE' });
+}
+export function changeCustomerPassword(input: { current_password: string; new_password: string }): Promise<{ ok: boolean; other_sessions_revoked: number }> {
+  requireLiveAccountServices();
+  return requestJson('/api/v1/customer/password/change', { method: 'POST', body: input });
+}
+export function getCustomerSecurityEvents(limit = 25): Promise<{ events: CustomerSecurityEvent[] }> {
+  requireLiveAccountServices();
+  return requestJson('/api/v1/customer/security-events?limit=' + encodeURIComponent(String(limit)));
+}
