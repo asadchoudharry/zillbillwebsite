@@ -79,7 +79,7 @@ export function CustomerBillingPanel({ subscription }: { subscription: Dashboard
     finally { setBusy(false); }
   }
 
-  return <section aria-label="Subscription and billing" className="space-y-4">
+  return <section aria-label="Subscription and billing" className="zb-billing-panel space-y-4">
     <div className="flex flex-wrap items-end justify-between gap-2">
       <div><h2 className="text-xl font-bold">Subscription & billing</h2><p className="text-sm text-[#64748B]">Manage your Zill Bill subscription, not restaurant sales or tenders.</p></div>
     </div>

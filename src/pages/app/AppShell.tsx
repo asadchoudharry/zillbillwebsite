@@ -43,9 +43,9 @@ export function AppShell({ title, subtitle, children, hideSidebarNav = false }: 
   };
 
   return (
-    <div className="min-h-screen bg-[#F7F8F3] text-[#101820] flex">
+    <div className="zb-app-shell min-h-screen bg-[#F8FAFC] text-slate-900 flex">
       {/* Desktop Midnight Ink Sidebar */}
-      <aside className="hidden lg:flex lg:flex-col lg:w-[252px] lg:shrink-0 bg-[#101820] text-white border-r border-white/10">
+      <aside className="zb-app-sidebar hidden lg:flex lg:flex-col lg:w-[252px] lg:shrink-0 bg-[#101820] text-white border-r border-white/10">
         <div className="h-[68px] px-6 flex items-center justify-between border-b border-white/10">
           <Link to="/dashboard" aria-label="Zill Bill Dashboard" className="inline-flex items-center">
             <img
@@ -64,7 +64,7 @@ export function AppShell({ title, subtitle, children, hideSidebarNav = false }: 
               to="/dashboard"
               className={`min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors ${
                 pathname === '/dashboard'
-                  ? 'bg-white/10 text-[#C8F546]'
+                  ? 'bg-[#C8F546] text-[#101820] shadow-sm'
                   : 'text-slate-300 hover:bg-white/5 hover:text-white'
               }`}
             >
@@ -121,7 +121,7 @@ export function AppShell({ title, subtitle, children, hideSidebarNav = false }: 
       {/* Main Column */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Top Bar */}
-        <header className="sticky top-0 z-30 h-[68px] bg-white/95 backdrop-blur-sm border-b border-[#101820]/10 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+        <header className="zb-app-header sticky top-0 z-30 h-[68px] bg-white/95 backdrop-blur-sm border-b border-slate-200 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
@@ -157,7 +157,7 @@ export function AppShell({ title, subtitle, children, hideSidebarNav = false }: 
           </div>
         </header>
 
-        <main className="flex-1 px-4 sm:px-6 lg:px-8 py-6 sm:py-8 max-w-[1200px] w-full mx-auto">
+        <main className="zb-app-content flex-1 px-4 sm:px-6 lg:px-8 py-6 sm:py-8 max-w-[1200px] w-full mx-auto">
           <AccountSecurityNotice />
           {children}
         </main>
@@ -190,7 +190,7 @@ export function AppShell({ title, subtitle, children, hideSidebarNav = false }: 
                   to="/dashboard"
                   onClick={() => setMobileOpen(false)}
                   className={`min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium ${
-                    pathname === '/dashboard' ? 'bg-white/10 text-[#C8F546]' : 'text-slate-300'
+                    pathname === '/dashboard' ? 'bg-[#C8F546] text-[#101820] shadow-sm' : 'text-slate-300'
                   }`}
                 >
                   <LayoutDashboard className="w-4 h-4" aria-hidden="true" />

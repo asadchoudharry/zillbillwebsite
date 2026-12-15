@@ -1,3 +1,4 @@
+@import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
 @import "tailwindcss";
 
 /* Zill Bill — Approved Brand Design System Tokens v1.0 */
@@ -35,7 +36,7 @@
 @layer base {
   html {
     font-family: var(--zb-font-sans);
-    background-color: var(--zb-soft-ivory);
+    background-color: var(--zb-ops-daylight);
     color: var(--zb-midnight-ink);
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
@@ -53,7 +54,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--zb-midnight-ink);
+    outline: 2px solid var(--zb-ops-emerald);
     outline-offset: 3px;
   }
 
@@ -223,5 +224,192 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+
+/* Zill Bill customer and admin surfaces — Restu-inspired daylight operations theme.
+   This is a presentation layer only; routing, data contracts and interactions stay unchanged. */
+.zb-app-shell,
+.zb-admin-shell {
+  background: #F8FAFC !important;
+  color: #0F172A;
+}
+
+.zb-app-content,
+.zb-admin-content {
+  background: #F8FAFC;
+  color: #0F172A;
+}
+
+.zb-app-sidebar,
+.zb-admin-sidebar {
+  background: #101820;
+  color: #FFFFFF;
+}
+
+.zb-app-header,
+.zb-admin-header {
+  background: rgba(255, 255, 255, 0.96);
+  border-color: #E2E8F0;
+}
+
+.zb-app-content h1,
+.zb-app-content h2,
+.zb-app-content h3,
+.zb-admin-content h1,
+.zb-admin-content h2,
+.zb-admin-content h3 {
+  color: #0F172A;
+}
+
+.zb-app-content [class*="rounded-xl"][class*="bg-white"],
+.zb-app-content [class*="rounded-2xl"][class*="bg-white"],
+.zb-admin-content [class*="rounded-xl"][class*="bg-white"],
+.zb-admin-content [class*="rounded-2xl"][class*="bg-white"] {
+  border-color: #E2E8F0 !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.045), 0 6px 18px rgba(15, 23, 42, 0.025);
+  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+.zb-app-content article[class*="rounded-xl"],
+.zb-app-content article[class*="rounded-2xl"],
+.zb-app-content a[class*="rounded-xl"],
+.zb-admin-content article[class*="rounded-xl"],
+.zb-admin-content article[class*="rounded-2xl"],
+.zb-admin-content a[class*="rounded-xl"] {
+  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+.zb-app-content article[class*="rounded-xl"]:hover,
+.zb-app-content article[class*="rounded-2xl"]:hover,
+.zb-app-content a[class*="rounded-xl"]:hover,
+.zb-admin-content article[class*="rounded-xl"]:hover,
+.zb-admin-content article[class*="rounded-2xl"]:hover,
+.zb-admin-content a[class*="rounded-xl"]:hover {
+  border-color: #C8F546 !important;
+  box-shadow: 0 12px 26px rgba(15, 23, 42, 0.075);
+  transform: translateY(-2px);
+}
+
+.zb-app-content input:not([type="checkbox"]):not([type="radio"]),
+.zb-app-content select,
+.zb-app-content textarea,
+.zb-admin-content input:not([type="checkbox"]):not([type="radio"]),
+.zb-admin-content select,
+.zb-admin-content textarea,
+.zb-auth-form input:not([type="checkbox"]):not([type="radio"]),
+.zb-auth-form select,
+.zb-auth-form textarea {
+  background: #FFFFFF;
+  color: #0F172A;
+  border-color: #E2E8F0;
+  border-radius: 0.5rem;
+}
+
+.zb-app-content input:focus-visible,
+.zb-app-content select:focus-visible,
+.zb-app-content textarea:focus-visible,
+.zb-admin-content input:focus-visible,
+.zb-admin-content select:focus-visible,
+.zb-admin-content textarea:focus-visible,
+.zb-auth-form input:focus-visible,
+.zb-auth-form select:focus-visible,
+.zb-auth-form textarea:focus-visible {
+  outline: 2px solid #059669;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.14);
+}
+
+.zb-app-content input[type="checkbox"],
+.zb-admin-content input[type="checkbox"],
+.zb-auth-form input[type="checkbox"] {
+  accent-color: #059669;
+}
+
+.zb-admin-content thead {
+  background: #F8FAFC;
+}
+
+.zb-admin-content thead tr,
+.zb-admin-content tbody tr {
+  border-color: #E2E8F0;
+}
+
+.zb-admin-content tbody tr:hover {
+  background: #F8FAFC;
+}
+
+.zb-admin-content div[class*="inline-flex"][class*="p-1"][class*="bg-white"] {
+  background: #F1F5F9;
+  border-color: transparent;
+}
+
+.zb-admin-content div[class*="inline-flex"][class*="p-1"][class*="bg-white"] button[class*="bg-[#101820]"] {
+  background: #FFFFFF;
+  color: #101820;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+}
+
+.zb-auth-page {
+  background: #F8FAFC;
+}
+
+.zb-auth-page > .zb-container {
+  border-color: #E2E8F0;
+  box-shadow: 0 18px 55px rgba(15, 23, 42, 0.08);
+}
+
+.zb-auth-aside {
+  background: #F8FAFC;
+  color: #0F172A;
+  border-right: 1px solid #E2E8F0;
+}
+
+.zb-auth-aside h2 {
+  color: #0F172A;
+}
+
+.zb-auth-aside p {
+  color: #475569;
+}
+
+.zb-auth-form {
+  background: #FFFFFF;
+}
+
+.zb-security-notice {
+  border-color: #D1FAE5;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.035);
+}
+
+.zb-onboarding-form {
+  border-color: #E2E8F0;
+  box-shadow: 0 10px 32px rgba(15, 23, 42, 0.045);
+}
+
+@media (max-width: 639px) {
+  .zb-app-content,
+  .zb-admin-content {
+    padding-inline: 1rem;
+  }
+
+  .zb-auth-page > .zb-container {
+    padding-inline: 0;
+  }
+
+  .zb-admin-content table {
+    font-size: 0.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zb-app-content article[class*="rounded-xl"]:hover,
+  .zb-app-content article[class*="rounded-2xl"]:hover,
+  .zb-app-content a[class*="rounded-xl"]:hover,
+  .zb-admin-content article[class*="rounded-xl"]:hover,
+  .zb-admin-content article[class*="rounded-2xl"]:hover,
+  .zb-admin-content a[class*="rounded-xl"]:hover {
+    transform: none;
   }
 }

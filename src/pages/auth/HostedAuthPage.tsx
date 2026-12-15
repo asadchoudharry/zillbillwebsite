@@ -15,8 +15,8 @@ const headings: Record<Mode, [string, string]> = {
   reset: ['Choose a new password.', 'Your old sessions will be signed out when you save.'],
   verify: ['Verify your email.', 'Confirm that this email belongs to you.'],
 };
-const inputClass = 'w-full min-h-12 rounded-lg border border-[#101820]/20 bg-white px-3.5 py-2.5 text-base text-[#101820] focus-visible:outline-2 focus-visible:outline-[#101820] focus-visible:outline-offset-2';
-const primaryClass = 'min-h-12 w-full rounded-lg bg-[#C8F546] border border-[#101820]/15 px-4 font-semibold text-[#101820] hover:bg-[#D4FA63] disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2';
+const inputClass = 'w-full min-h-12 rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-base text-slate-900 focus-visible:outline-2 focus-visible:outline-[#059669] focus-visible:outline-offset-2 focus-visible:ring-2 focus-visible:ring-[#059669]/20';
+const primaryClass = 'min-h-12 w-full rounded-lg bg-[#C8F546] border border-[#C8F546] px-4 font-bold text-[#101820] shadow-sm hover:bg-[#D4FA63] disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-[#059669] focus-visible:outline-offset-2 focus-visible:ring-2 focus-visible:ring-[#059669]/20';
 export default function HostedAuthPage({ mode }: { mode: Mode }) {
   const host = useHostContext();
   const navigate = useNavigate();
@@ -103,18 +103,18 @@ export default function HostedAuthPage({ mode }: { mode: Mode }) {
     } finally { setBusy(false); setAttempt((value) => value + 1); }
   }
 
-  return <section className="bg-[#F7F8F3] py-10 sm:py-16 lg:py-20">
-    <div className="zb-container max-w-5xl grid lg:grid-cols-[.95fr_1.05fr] border border-[#101820]/10 rounded-2xl overflow-hidden bg-white">
-      <aside className="bg-[#101820] text-[#F7F8F3] px-6 py-8 sm:p-10 lg:p-12 flex flex-col justify-between gap-9">
-        <img src={BRAND_ASSETS.logoReversedWhite} alt="Zill Bill" className="h-8 w-fit max-w-full" />
+  return <section className="zb-auth-page bg-[#F8FAFC] py-8 sm:py-12 lg:py-16">
+    <div className="zb-container max-w-5xl grid lg:grid-cols-[.95fr_1.05fr] border border-slate-200 rounded-2xl overflow-hidden bg-white shadow-[0_18px_55px_rgba(15,23,42,0.08)]">
+      <aside className="zb-auth-aside bg-slate-50 text-slate-900 px-6 py-8 sm:p-10 lg:p-12 flex flex-col justify-between gap-9">
+        <img src={BRAND_ASSETS.logoPrimary} alt="Zill Bill" className="h-8 w-fit max-w-full" />
         <div className="space-y-5">
-          <div className="w-12 h-1 bg-[#C8F546]" />
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold leading-[1.12] tracking-tight">Every order.<br />One system.</h2>
-          <p className="text-slate-300 leading-relaxed text-sm sm:text-base">Manage your restaurant plan, branches and connected operational surfaces from your Zill Bill workspace.</p>
+          <div className="w-12 h-1 rounded-full bg-[#059669]" />
+          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold leading-[1.12] tracking-tight text-slate-900">Every order.<br />One system.</h2>
+          <p className="text-slate-600 leading-relaxed text-sm sm:text-base">Manage your restaurant plan, branches and connected operational surfaces from your Zill Bill workspace.</p>
         </div>
-        <p className="text-xs text-slate-300">Zill Bill by Rektrs (Private) Limited</p>
+        <p className="text-xs text-slate-500">Secure access to your restaurant workspace.</p>
       </aside>
-      <div className="min-w-0 px-5 py-8 sm:p-10 lg:p-12">
+      <div className="zb-auth-form min-w-0 px-5 py-8 sm:p-10 lg:p-12">
         <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">{headings[mode][0]}</h1>
         <p className="text-sm text-[#64748B] mt-2 mb-7">{headings[mode][1]}</p>
         {configError && <p role="alert" className="text-sm text-red-700 mb-4">{configError}</p>}
@@ -153,12 +153,12 @@ export default function HostedAuthPage({ mode }: { mode: Mode }) {
             </button>
           </form>}
           {isEntry && keycloakEnabled && <div className="pt-4 border-t border-[#101820]/10">
-            <button type="button" disabled={busy} className="min-h-12 w-full px-4 rounded-lg border border-[#101820]/20 font-semibold" onClick={() => { setBusy(true); void redirectToKeycloak(mode === 'signup' && ownDisabled ? 'signup' : 'login', returnTo).catch(() => { setBusy(false); setError('Unable to start Rektrs ID sign-in.'); }); }}>Log in with Rektrs ID</button>
+            <button type="button" disabled={busy} className="min-h-12 w-full px-4 rounded-lg border border-[#101820]/20 font-semibold" onClick={() => { setBusy(true); void redirectToKeycloak(mode === 'signup' && ownDisabled ? 'signup' : 'login', returnTo).catch(() => { setBusy(false); setError('Unable to start single sign-on.'); }); }}>Continue with single sign-on</button>
           </div>}
           {/* Future Google provider entry belongs here. No social controls until enabled. */}
           {mode === 'login' && <p className="text-sm">New to Zill Bill? <Link className="font-semibold underline" to="/get-started">Start your free trial</Link></p>}
           {mode === 'signup' && <p className="text-sm">Already have an account? <Link className="font-semibold underline" to="/login">Log in</Link></p>}
-          {mode === 'forgot' && ownDisabled && <p className="text-sm">Hosted password recovery is unavailable. Use Rektrs ID to manage your password.</p>}
+          {mode === 'forgot' && ownDisabled && <p className="text-sm">Hosted password recovery is unavailable. Use your identity provider to manage your password.</p>}
           {!isEntry && <p className="text-sm"><Link className="font-semibold underline" to="/login">Back to log in</Link> · <Link className="underline" to="/support">Contact support</Link></p>}
           {mode === 'reset' && <Link className="text-sm underline" to="/forgot-password">Request a new link</Link>}
         </div>}

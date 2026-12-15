@@ -6,7 +6,7 @@ import { getMarketingOrigin } from '@/lib/host';
 export function WorkspaceSettingsPanel({ data }: { data: DashboardResponse }) {
   const { session } = useAuth();
   const admin = tenantSurfaceURL(data.surfaces?.find(s => s.id === 'owner')?.url, data.tenant?.slug);
-  return <section aria-label="Restaurant settings and account" className="grid gap-4 lg:grid-cols-2">
+  return <section aria-label="Restaurant settings and account" className="zb-settings-panel grid gap-4 lg:grid-cols-2">
     <div className="rounded-xl border border-[#101820]/12 bg-white p-5 sm:p-6 space-y-4">
       <h2 className="text-lg font-bold">Restaurant settings</h2>
       <p className="text-sm text-[#475569]">Manage live branch, floor, menu and staff configuration in the original restaurant administration system.</p>

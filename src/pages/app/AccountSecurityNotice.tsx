@@ -34,7 +34,7 @@ export function AccountSecurityNotice() {
     } catch (err) { setError(err instanceof Error ? err.message : 'Unable to set password.'); }
     finally { setBusy(false); }
   }
-  return <section aria-label="Account security" className="mb-5 rounded-xl border border-[#101820]/15 bg-white p-4 sm:p-5 space-y-3">
+  return <section aria-label="Account security" className="zb-security-notice mb-5 rounded-xl border border-slate-200 bg-white p-4 sm:p-5 space-y-3 shadow-sm">
     {verify && <div className="flex flex-wrap justify-between items-center gap-3">
       <div><h2 className="font-semibold">Verify your email address</h2><p className="text-sm text-[#64748B]">You can continue using your workspace while email verification is pending.</p></div>
       <button type="button" disabled={busy} onClick={() => void resend()} className="min-h-11 px-4 rounded-lg border font-semibold text-sm">Resend verification email</button>

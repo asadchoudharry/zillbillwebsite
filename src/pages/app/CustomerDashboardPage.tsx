@@ -167,7 +167,7 @@ export function CustomerDashboardPage() {
           </button>
         </div>
       ) : data ? (
-        <div className="space-y-8">
+        <div className="zb-dashboard-content space-y-8">
           {/* Top KPI Summary Grid */}
           <section aria-label="Account and billing summary" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="rounded-xl bg-white border border-[#101820]/10 p-5 space-y-1.5">
