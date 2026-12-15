@@ -1,5 +1,41 @@
 # Zill Bill delivery report — 2026-12-15
 
+## Master-admin demo-request pagination — source delivered, Muse gate pending
+
+Branch: chatgpt/admin-demo-pagination.
+Preserved billing-run-results parent: 6ac2bc00bf9db128fde35445d197e0d7674ac3bd.
+Website implementation/tests: f983ec909ed69f94e1feceb74555b3f7fe666505.
+Paired engine implementation: asadchoudharry/zillbill-engine@2134fe9d50fa56037c91082fefd8137fc3d8e85a; engine regression commit 9b5e3f8f5f1ab2563df684c7f8c5d936041d621a. Engine KPI snapshot parent ea933f62a197391701ec15f9a6f7aace2fd5916a.
+
+### Delivered
+Existing master-admin demo-request page now uses actual server-side status/search filters and 25-row page navigation. Retain brand, lead cards and New/Contacted/Closed actions. Search resets page; request sequence discards older list responses; empty page differs from retrieval failure; status changes reload current records even if the mutation reply is unconfirmed, moving back one page when necessary. Page envelope validates offset/count/has_more, record shapes and unique IDs; old incomplete response is an explicit error. No fake live preview list or status-update success. The overview's expected-monthly caption matches preserved per-tenant trial/active KPI semantics rather than incorrectly stating only provisioned tenants. Numeric/string locations accommodated for compatibility.
+
+### Files
+src/lib/admin-demo-page.ts
+src/lib/api.ts
+src/pages/admin/AdminDemoRequestsPage.tsx
+src/pages/admin/AdminOverviewPage.tsx
+tests/admin-demo-page.test.mjs
+package.json
+REPORT.md
+
+### Evidence
+- Remote implementation commit/branch ref and parent retrieved: PASS; final ref verified separately.
+- Exact committed helper/test hashes matched local git hash-object: f6dafcb7f1fd92a63714f711932cb2452fe46bda and 5bd332cdbacb5a070840931e044c366cbc34aecf.
+- Node v22.16.0, node --experimental-strip-types --test tests/admin-demo-page.test.mjs: 3 PASS, 0 FAIL, 0 SKIP. Query encoding, invalid bounds/filters/search lengths and valid vs incomplete/malformed page responses.
+- TypeScript 5.8.3, tsc --noEmit --strict --noUnusedLocals --noUnusedParameters --target ES2022 --module ESNext --lib ES2022,DOM src/lib/admin-demo-page.ts: PASS (exit 0).
+- Full website lint/build, React interaction, real admin auth/API/proxy, responsive/browser acceptance: NOT RUN. Local github.com DNS unavailable, no complete checkout attempted.
+- Deployment: NOT RUN.
+
+### Limits and next queue
+Offset pages are separate snapshots, not a stable export; no global total inferred. Requires paired engine rollout (new response metadata). Preview demo admin unavailable intentionally, while public demo intake unchanged. Existing status mutation can still misclassify database errors; next independent source item is error-aware status mutation with explicit error categories and JSON rollback. No change to POS, Keycloak, Operqon or commercial policy. Muse gates/merges/deploys.
+
+---
+
+## Previous delivery (preserved)
+
+# Zill Bill delivery report — 2026-12-15
+
 ## Master-admin billing-run partial-commit result handling — source delivered, Muse gate pending
 
 Branch: chatgpt/billing-run-results.
