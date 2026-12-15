@@ -392,10 +392,6 @@
     padding-inline: 1rem;
   }
 
-  .zb-auth-page > .zb-container {
-    padding-inline: 0;
-  }
-
   .zb-admin-content table {
     font-size: 0.75rem;
   }
