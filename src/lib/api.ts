@@ -1,5 +1,6 @@
 import type { BillingDiagnosticIssue } from './billing-diagnostics';
 import { getHostContext } from './host';
+import { executeBillingRun, type BillingRunOutcome } from './billing-run';
 
 export class ApiError extends Error {
   status: number;
@@ -215,12 +216,7 @@ export interface AdminDemoRequest {
   created_at: string;
 }
 
-export interface AdminBillingRunResult {
-  expired: number;
-  renewal_invoices: number;
-  reminders_queued: number;
-  tenants_suspended: number;
-}
+export type { BillingRunCounts as AdminBillingRunResult } from './billing-run';
 
 /* ── Official Plan Reference (exact backend values, used strictly in Preview Mode) ── */
 
@@ -946,17 +942,9 @@ export async function updateAdminDemoRequestStatus(
   });
 }
 
-export async function runAdminBillingCycle(): Promise<AdminBillingRunResult> {
-  if (isPreviewActive()) {
-    assertPreviewMasterAdmin();
-    return {
-      expired: 0,
-      renewal_invoices: 0,
-      reminders_queued: 1,
-      tenants_suspended: 0,
-    };
-  }
-  return requestJson<AdminBillingRunResult>('/api/v1/admin/billing/run', { method: 'POST' });
+export async function runAdminBillingCycle(): Promise<BillingRunOutcome> {
+  if (isPreviewActive()) return { kind: 'not_started', reason: 'preview' };
+  return executeBillingRun();
 }
 
 

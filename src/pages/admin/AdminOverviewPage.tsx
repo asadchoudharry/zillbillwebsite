@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AlertCircle, ArrowRight, Play, RefreshCw } from 'lucide-react';
 import { AdminLayout } from './AdminLayout';
@@ -6,10 +6,11 @@ import { useFeedback } from '@/components/ui/FeedbackProvider';
 import {
   getAdminStats,
   runAdminBillingCycle,
-  type AdminBillingRunResult,
   type AdminStatsResponse,
 } from '@/lib/api';
 import { formatPaisa } from '@/lib/money';
+import { billingRunPresentation, shouldRefreshBillingStats, type BillingRunOutcome } from '@/lib/billing-run';
+import { BillingRunResultPanel } from './BillingRunResultPanel';
 
 export function AdminOverviewPage() {
   const { toast, confirm } = useFeedback();
@@ -17,18 +18,23 @@ export function AdminOverviewPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [runningBilling, setRunningBilling] = useState(false);
-  const [lastRun, setLastRun] = useState<AdminBillingRunResult | null>(null);
+  const [lastRun, setLastRun] = useState<{ outcome: BillingRunOutcome; receivedAt: string } | null>(null);
+  const runLock = useRef(false);
+  const statsRequest = useRef(0);
 
   const loadStats = useCallback(async () => {
+    const request = ++statsRequest.current;
     setLoading(true);
     setError(null);
     try {
       const data = await getAdminStats();
-      setStats(data);
+      if (request === statsRequest.current) setStats(data);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to load admin KPIs.');
+      if (request === statsRequest.current) {
+        setError(err instanceof Error ? err.message : 'Unable to load admin KPIs.');
+      }
     } finally {
-      setLoading(false);
+      if (request === statsRequest.current) setLoading(false);
     }
   }, []);
 
@@ -37,27 +43,42 @@ export function AdminOverviewPage() {
   }, [loadStats]);
 
   const handleRunBillingCycle = async () => {
-    const ok = await confirm({
-      title: 'Run billing cycle now?',
-      description:
-        'This evaluates expired trials, suspends overdue unpaid tenants, generates renewal invoices without duplicates, and queues billing reminders.',
-      confirmLabel: 'Run Billing Cycle',
-      variant: 'primary',
-    });
-    if (!ok) return;
-
-    setRunningBilling(true);
+    // Protect both the confirmation dialog and the in-flight mutation.
+    if (runLock.current) return;
+    runLock.current = true;
     try {
-      const result = await runAdminBillingCycle();
-      setLastRun(result);
-      toast.success(
-        `Billing cycle completed: ${result.expired} expired, ${result.renewal_invoices} renewal invoices, ${result.tenants_suspended} suspended.`
-      );
-      await loadStats();
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Billing cycle run failed.');
+      const ok = await confirm({
+        title: 'Run billing cycle now?',
+        description:
+          'This evaluates due subscriptions, suspends expired tenants, creates renewal invoices without duplicates, and queues billing reminders. Individual account changes may commit even if the overall run is incomplete.',
+        confirmLabel: 'Run Billing Cycle',
+        variant: 'primary',
+      });
+      if (!ok) return;
+
+      setRunningBilling(true);
+      setLastRun(null);
+      let outcome: BillingRunOutcome;
+      try {
+        outcome = await runAdminBillingCycle();
+      } catch {
+        outcome = { kind: 'unknown' };
+      }
+      setLastRun({ outcome, receivedAt: new Date().toISOString() });
+      const presentation = billingRunPresentation(outcome);
+      if (outcome.kind === 'complete') {
+        toast.success(presentation.title);
+      } else if (outcome.kind === 'not_started') {
+        toast.info(presentation.title);
+      } else {
+        toast.error(presentation.title);
+      }
+      // A partial commit or a lost response can both change current KPIs.
+      // Keep the result visible independently of the refresh outcome.
+      if (shouldRefreshBillingStats(outcome)) await loadStats();
     } finally {
       setRunningBilling(false);
+      runLock.current = false;
     }
   };
 
@@ -77,6 +98,8 @@ export function AdminOverviewPage() {
         </button>
       }
     >
+      {lastRun && <BillingRunResultPanel outcome={lastRun.outcome} receivedAt={lastRun.receivedAt} />}
+      {runningBilling && !lastRun && <p role="status" className="text-sm text-[#475569]">Billing cycle in progress. Do not submit another run while waiting for the result.</p>}
       {loading ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" aria-label="Loading overview metrics">
           {[0, 1, 2, 3, 4, 5].map((i) => (
@@ -86,7 +109,7 @@ export function AdminOverviewPage() {
       ) : error ? (
         <div className="rounded-xl bg-white border border-red-200 p-8 text-center space-y-4">
           <AlertCircle className="w-6 h-6 text-red-600 mx-auto" aria-hidden="true" />
-          <p className="text-sm text-[#475569]">{error}</p>
+          <p className="text-sm text-[#475569]">{lastRun && shouldRefreshBillingStats(lastRun.outcome) ? 'Current statistics could not be refreshed. The billing result above is still available.' : error}</p>
           <button
             type="button"
             onClick={() => void loadStats()}
@@ -136,18 +159,6 @@ export function AdminOverviewPage() {
               </div>
             </div>
           </div>
-
-          {lastRun && (
-            <div className="rounded-xl bg-[#101820] text-white p-5 flex flex-wrap items-center justify-between gap-4">
-              <div className="space-y-1">
-                <div className="text-xs font-medium text-[#C8F546]">Last Billing Cycle Run Result</div>
-                <div className="text-sm font-mono-tabular text-slate-200">
-                  Expired: {lastRun.expired} · Renewal invoices: {lastRun.renewal_invoices} · Reminders queued:{' '}
-                  {lastRun.reminders_queued} · Tenants suspended: {lastRun.tenants_suspended}
-                </div>
-              </div>
-            </div>
-          )}
 
           {/* Quick Operations Jump Grid */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
