@@ -136,7 +136,7 @@ export function AdminOverviewPage() {
               <div className="font-mono-tabular text-3xl font-bold text-[#101820]">
                 {formatPaisa(stats.expected_monthly_paisa)}
               </div>
-              <div className="text-xs text-[#475569]">Active & trial provisioned tenants</div>
+              <div className="text-xs text-[#475569]">Active and trial subscriptions (per tenant)</div>
             </div>
 
             <div className="rounded-xl bg-white border border-[#101820]/10 p-5 space-y-1.5">

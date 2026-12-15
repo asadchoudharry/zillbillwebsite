@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { AlertCircle, RefreshCw, Search } from 'lucide-react';
 import { AdminLayout } from './AdminLayout';
 import { useFeedback } from '@/components/ui/FeedbackProvider';
@@ -9,8 +9,10 @@ import {
   type DemoRequestStatus,
 } from '@/lib/api';
 import { formatDateTimeShort } from '@/lib/money';
+import { demoPagePath } from '@/lib/admin-demo-page';
 
 type LeadFilter = 'all' | DemoRequestStatus;
+const pageSize = 25;
 
 export function AdminDemoRequestsPage() {
   const { toast } = useFeedback();
@@ -18,53 +20,77 @@ export function AdminDemoRequestsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState('');
+  const [query, setQuery] = useState('');
+  const [offset, setOffset] = useState(0);
+  const [hasMore, setHasMore] = useState(false);
   const [filter, setFilter] = useState<LeadFilter>('all');
   const [busyId, setBusyId] = useState<string | null>(null);
 
+  const requestId = useRef(0);
+  const mutationLock = useRef(false);
+
   const loadLeads = useCallback(async () => {
+    const id = ++requestId.current;
     setLoading(true);
     setError(null);
+    setHasMore(false);
     try {
-      const res = await getAdminDemoRequests(100);
+      const res = await getAdminDemoRequests(pageSize, offset, filter === 'all' ? '' : filter, query);
+      if (id !== requestId.current) return undefined;
       setLeads(res.demo_requests);
+      setHasMore(res.has_more);
+      return res;
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to load demo requests.');
+      if (id === requestId.current) {
+        setLeads([]);
+        setError(err instanceof Error ? err.message : 'Unable to load demo requests.');
+      }
+      return undefined;
     } finally {
-      setLoading(false);
+      if (id === requestId.current) setLoading(false);
     }
-  }, []);
+  }, [offset, filter, query]);
 
   useEffect(() => {
     void loadLeads();
+    return () => { requestId.current++; };
   }, [loadLeads]);
 
-  const handleStatusChange = async (lead: AdminDemoRequest, nextStatus: DemoRequestStatus) => {
-    if (lead.status === nextStatus) return;
-    setBusyId(lead.id);
+  const submitSearch = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (mutationLock.current) return;
     try {
-      const res = await updateAdminDemoRequestStatus(lead.id, nextStatus);
-      setLeads((prev) => prev.map((item) => (item.id === lead.id ? { ...item, ...res.demo_request } : item)));
-      toast.success(`${lead.restaurant_name} moved to ${nextStatus}.`);
+      demoPagePath(pageSize, 0, filter === 'all' ? '' : filter, search);
+      setOffset(0);
+      const next = search.trim();
+      if (next === query && offset === 0) void loadLeads();
+      else setQuery(next);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Could not update lead status.');
-    } finally {
-      setBusyId(null);
+      toast.error(err instanceof Error ? err.message : 'Invalid search.');
     }
   };
 
-  const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    return leads.filter((l) => {
-      if (filter !== 'all' && l.status !== filter) return false;
-      if (!q) return true;
-      return (
-        l.full_name.toLowerCase().includes(q) ||
-        l.business_email.toLowerCase().includes(q) ||
-        l.restaurant_name.toLowerCase().includes(q) ||
-        l.country.toLowerCase().includes(q)
-      );
-    });
-  }, [leads, search, filter]);
+  const handleStatusChange = async (lead: AdminDemoRequest, nextStatus: DemoRequestStatus) => {
+    if (mutationLock.current || lead.status === nextStatus) return;
+    mutationLock.current = true;
+    setBusyId(lead.id);
+    try {
+      const res = await updateAdminDemoRequestStatus(lead.id, nextStatus);
+      if (res.demo_request?.id !== lead.id || res.demo_request.status !== nextStatus) {
+        throw new Error('Unexpected status response.');
+      }
+      toast.success(`${lead.restaurant_name} moved to ${nextStatus}.`);
+    } catch {
+      toast.error('Unable to confirm the status change. Refreshing current records.');
+    } finally {
+      const refreshed = await loadLeads();
+      if (refreshed && refreshed.count === 0 && offset > 0) {
+        setOffset(Math.max(0, offset - pageSize));
+      }
+      mutationLock.current = false;
+      setBusyId(null);
+    }
+  };
 
   return (
     <AdminLayout
@@ -74,6 +100,7 @@ export function AdminDemoRequestsPage() {
         <button
           type="button"
           onClick={() => void loadLeads()}
+          disabled={loading || busyId !== null}
           className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#101820] bg-white hover:bg-[#F7F8F3] border border-[#101820]/15 rounded-lg cursor-pointer"
         >
           <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
@@ -82,24 +109,31 @@ export function AdminDemoRequestsPage() {
       }
     >
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="relative flex-1 max-w-md">
+        <form onSubmit={submitSearch} className="flex flex-wrap items-center gap-2 flex-1 max-w-2xl">
+          <div className="relative flex-1 min-w-[180px]">
           <Search className="w-4 h-4 text-[#64748B] absolute left-3.5 top-1/2 -translate-y-1/2" aria-hidden="true" />
           <input
             type="search"
             value={search}
+            disabled={busyId !== null}
+            maxLength={256}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search lead name, email, restaurant, or country…"
             aria-label="Search demo requests"
             className="w-full min-h-[44px] pl-10 pr-3.5 py-2 text-sm bg-white border border-[#101820]/15 rounded-lg"
           />
-        </div>
+          </div>
+          <button type="submit" disabled={busyId !== null} className="min-h-11 rounded-lg border border-[#101820]/15 bg-[#C8F546] px-3 text-sm font-semibold text-[#101820] disabled:opacity-50">Search</button>
+        </form>
 
-        <div className="inline-flex items-center gap-1 p-1 rounded-lg bg-white border border-[#101820]/12">
+        <div className="flex flex-wrap items-center gap-1 p-1 rounded-lg bg-white border border-[#101820]/12" aria-label="Lead status filter">
           {(['all', 'new', 'contacted', 'closed'] as LeadFilter[]).map((key) => (
             <button
               key={key}
               type="button"
-              onClick={() => setFilter(key)}
+              disabled={busyId !== null}
+              aria-pressed={filter === key}
+              onClick={() => { setOffset(0); setFilter(key); }}
               className={`min-h-[36px] px-3 py-1.5 text-xs font-medium rounded-md capitalize transition-colors cursor-pointer ${
                 filter === key ? 'bg-[#101820] text-[#C8F546]' : 'text-[#475569] hover:text-[#101820]'
               }`}
@@ -128,14 +162,14 @@ export function AdminDemoRequestsPage() {
             Retry
           </button>
         </div>
-      ) : filtered.length === 0 ? (
+      ) : leads.length === 0 ? (
         <div className="rounded-xl bg-white border border-[#101820]/10 p-10 text-center space-y-2">
           <div className="text-sm font-semibold text-[#101820]">No demo requests in this view</div>
-          <p className="text-xs text-[#64748B]">Inbound demo submissions from zillbill.com appear here newest first.</p>
+          <p className="text-xs text-[#64748B]">No matching leads on this page. Change filters or return to an earlier page.</p>
         </div>
       ) : (
         <div className="space-y-3">
-          {filtered.map((lead) => (
+          {leads.map((lead) => (
             <article
               key={lead.id}
               className="rounded-xl bg-white border border-[#101820]/10 p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
@@ -168,7 +202,7 @@ export function AdminDemoRequestsPage() {
                   <button
                     key={st}
                     type="button"
-                    disabled={busyId === lead.id}
+                    disabled={busyId !== null || loading}
                     aria-pressed={lead.status === st}
                     onClick={() => void handleStatusChange(lead, st)}
                     className={`min-h-[40px] px-3 py-1.5 text-xs font-semibold rounded-lg capitalize border transition-colors cursor-pointer ${
@@ -189,6 +223,12 @@ export function AdminDemoRequestsPage() {
           ))}
         </div>
       )}
+      <div className="flex flex-wrap items-center gap-3 rounded-lg border border-[#101820]/10 bg-white px-4 py-3">
+        <button type="button" disabled={offset === 0 || loading || busyId !== null} onClick={() => setOffset(v => Math.max(0, v - pageSize))} className="min-h-11 rounded-lg border border-[#101820]/15 px-3 text-sm font-semibold disabled:opacity-50">Previous</button>
+        <p role="status" className="text-sm text-[#475569]">Page {Math.floor(offset / pageSize) + 1}{!loading && !error ? ` · ${leads.length} leads on this page` : ''}</p>
+        <button type="button" disabled={!hasMore || loading || busyId !== null || offset + pageSize > 1000000} onClick={() => setOffset(v => v + pageSize)} className="min-h-11 rounded-lg border border-[#101820]/15 px-3 text-sm font-semibold disabled:opacity-50">Next</button>
+        {query && <span className="text-xs text-[#475569] break-all">Search: {query}</span>}
+      </div>
     </AdminLayout>
   );
 }

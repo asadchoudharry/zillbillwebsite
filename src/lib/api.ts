@@ -1,5 +1,6 @@
 import type { BillingDiagnosticIssue } from './billing-diagnostics';
 import { getHostContext } from './host';
+import { demoPagePath, validDemoPage, type DemoPageStatus } from './admin-demo-page';
 import { executeBillingRun, type BillingRunOutcome } from './billing-run';
 
 export class ApiError extends Error {
@@ -209,7 +210,7 @@ export interface AdminDemoRequest {
   phone: string;
   restaurant_name: string;
   business_type: string;
-  locations: string;
+  locations: number | string;
   country: string;
   message?: string;
   status: DemoRequestStatus;
@@ -916,26 +917,24 @@ export async function markAdminInvoicePaid(invoiceId: string): Promise<{ invoice
   return requestJson(`/api/v1/admin/invoices/${encodeURIComponent(invoiceId)}/mark-paid`, { method: 'POST' });
 }
 
-export async function getAdminDemoRequests(limit = 100): Promise<{ demo_requests: AdminDemoRequest[]; count: number }> {
-  if (isPreviewActive()) {
-    assertPreviewMasterAdmin();
-    const sliced = previewStore.demoRequests.slice(0, limit);
-    return { demo_requests: [...sliced], count: sliced.length };
-  }
-  return requestJson(`/api/v1/admin/demo-requests?limit=${encodeURIComponent(String(limit))}`);
+export interface AdminDemoPageResponse {
+  demo_requests: AdminDemoRequest[];
+  count: number;
+  offset: number;
+  has_more: boolean;
+}
+export async function getAdminDemoRequests(limit = 100, offset = 0, status: DemoPageStatus = '', search = ''): Promise<AdminDemoPageResponse> {
+  if (isPreviewActive()) throw new ApiError(503, 'Live demo requests are not available in preview.');
+  const data = await requestJson<unknown>(demoPagePath(limit, offset, status, search));
+  if (!validDemoPage(data, limit, offset)) throw new ApiError(502, 'Demo request page response is incomplete or invalid.');
+  return data as AdminDemoPageResponse;
 }
 
 export async function updateAdminDemoRequestStatus(
   id: string,
   status: DemoRequestStatus
 ): Promise<{ demo_request: AdminDemoRequest }> {
-  if (isPreviewActive()) {
-    assertPreviewMasterAdmin();
-    const req = previewStore.demoRequests.find((d) => d.id === id);
-    if (!req) throw new ApiError(404, 'Demo request not found');
-    req.status = status;
-    return { demo_request: { ...req } };
-  }
+  if (isPreviewActive()) throw new ApiError(503, 'Live demo request updates are not available in preview.');
   return requestJson(`/api/v1/admin/demo-requests/${encodeURIComponent(id)}/status`, {
     method: 'POST',
     body: { status },
