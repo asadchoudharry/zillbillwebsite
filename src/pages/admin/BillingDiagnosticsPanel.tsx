@@ -43,7 +43,7 @@ export function BillingDiagnosticsPanel() {
             <h2 id="billing-diagnostics-title" className="text-lg font-bold text-[#101820]">Billing consistency review</h2>
             <p className="mt-1 text-sm text-[#475569]">Check recorded expired subscription periods for missing or inconsistent tenant, renewal invoice and reminder records.</p>
           </div>
-          <button type="button" className={control + ' bg-[#C8F546]'} disabled={loading} onClick={refresh}>
+          <button type="button" className={control.replace('bg-white', 'bg-[#C8F546]')} disabled={loading} onClick={refresh}>
             {run === 0 ? 'Run check' : 'Refresh check'}
           </button>
         </div>

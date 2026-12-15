@@ -1,5 +1,44 @@
 # Zill Bill delivery report — 2026-12-15
 
+## Legacy billing consistency diagnostics — source delivered, Muse gate pending
+
+Branch: chatgpt/legacy-billing-diagnostics.
+Preserved reminder-delivery website parent: d2cfc33066a2ce92ac57482b9981b551bb8ee657.
+Website implementation: ba555451944a1bab670d2c9d29f7f75c99f1114a.
+Paired engine: asadchoudharry/zillbill-engine@2ecc16e53eeb53c3b6d4e822d70ef5a8a26b369d; regression commit d472a36142fa77284ff55b27134758ce516210f8.
+
+### Implemented
+
+The existing master-admin invoices screen mounts BillingDiagnosticsPanel. An explicit Run check action requests the read-only endpoint; filters and pagination show current expired subscription findings, recorded invoice references and counts, with review guidance for all eight issue codes. Refresh/error/loading/empty states do not claim a clean ledger or simulate data. No resend, charge, repair, entitlement mutation or operational POS change. Existing invoice and reminder controls remain intact.
+
+Files:
+src/lib/api.ts
+src/lib/billing-diagnostics.ts
+src/pages/admin/AdminInvoicesPage.tsx
+src/pages/admin/BillingDiagnosticsPanel.tsx
+tests/billing-diagnostics.test.mjs
+package.json
+REPORT.md
+
+### Verification
+
+- GitHub implementation and branch ref retrieved: PASS.
+- Exact committed helper blob b0db0b14c107541fbe0f53ae71210a1b85de117a and test blob f3d124b5f59598561635d5279da0c272d2591d11 matched local git hash-object.
+- Node v22.16.0, node --experimental-strip-types --test tests/billing-diagnostics.test.mjs: 3 PASS, 0 FAIL, 0 SKIP.
+- TypeScript 5.8.3, tsc --noEmit --strict --target ES2022 --module ESNext src/lib/billing-diagnostics.ts: PASS (exit 0).
+- Full website build/lint, authenticated API/proxy and actual responsive/browser interaction: NOT RUN. Local checkout blocker remains Muse's gate; github.com DNS lookup returned no address, full checkout not attempted.
+- Production deployment: NOT RUN.
+
+### Limitations and next queue
+
+The check is restricted to currently recorded expired periods; finding counts refer to the page, not a total across all billing. Separate pages use separate snapshots. Review guidance is informational, never an automatic correction instruction. Next independent source item: preserve structured partial-commit billing-run results and display them accurately on the master-admin overview screen, refreshing committed stats even when work is unconfirmed. Native POS SSO and commercial/identity migration contracts remain unchanged.
+
+---
+
+## Previous delivery (preserved)
+
+# Zill Bill delivery report — 2026-12-15
+
 ## Billing reminder delivery visibility — source delivered, Muse gate pending
 
 Branch: chatgpt/billing-reminder-delivery.
