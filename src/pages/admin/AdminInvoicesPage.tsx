@@ -3,6 +3,7 @@ import { AlertCircle, CheckCircle2, RefreshCw, Search } from 'lucide-react';
 import { AdminLayout } from './AdminLayout';
 import { PlanChangeReviewPanel } from './PlanChangeReviewPanel';
 import { ReminderDeliveryPanel } from './ReminderDeliveryPanel';
+import { BillingDiagnosticsPanel } from './BillingDiagnosticsPanel';
 import { useFeedback } from '@/components/ui/FeedbackProvider';
 import {
   getAdminInvoices,
@@ -209,6 +210,7 @@ export function AdminInvoicesPage() {
         </div>
       )}
       <PlanChangeReviewPanel invoices={invoices} />
+      <BillingDiagnosticsPanel />
       <ReminderDeliveryPanel />
     </AdminLayout>
   );

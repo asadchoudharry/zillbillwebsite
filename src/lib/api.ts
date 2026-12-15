@@ -1,3 +1,4 @@
+import type { BillingDiagnosticIssue } from './billing-diagnostics';
 import { getHostContext } from './host';
 
 export class ApiError extends Error {
@@ -1083,4 +1084,31 @@ export function getAdminReminderDelivery(status: ReminderDeliveryStatus | '', of
   if (isPreviewActive()) throw new ApiError(503, 'Live billing reminder delivery is not available in preview.');
   const query = new URLSearchParams({ status, offset: String(offset), limit: String(limit) });
   return requestJson('/api/v1/admin/reminder-delivery?' + query.toString());
+}
+
+/* Read-only review of currently recorded expired subscription periods. */
+export interface AdminBillingDiagnostic {
+  subscription_id: string;
+  restaurant_name: string;
+  slug: string;
+  period_end: string;
+  subscription_count: number;
+  tenant_count: number;
+  unsuspended_tenant_count: number;
+  renewal_invoice_count: number;
+  renewal_invoice_id?: string;
+  renewal_invoice_status?: string;
+  expected_key_reminder_count: number;
+  issues: string[];
+}
+export interface AdminBillingDiagnosticResponse {
+  findings: AdminBillingDiagnostic[];
+  has_more: boolean;
+  checked_at: string;
+  scope: 'current_expired_subscriptions';
+}
+export function getAdminBillingDiagnostics(issue: BillingDiagnosticIssue | '', offset: number, limit = 25): Promise<AdminBillingDiagnosticResponse> {
+  if (isPreviewActive()) throw new ApiError(503, 'Live billing diagnostics are not available in preview.');
+  const query = new URLSearchParams({ issue, offset: String(offset), limit: String(limit) });
+  return requestJson('/api/v1/admin/billing-diagnostics?' + query.toString());
 }
