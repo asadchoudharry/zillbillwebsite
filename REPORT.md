@@ -1,5 +1,45 @@
 # Zill Bill delivery report — 2026-12-15
 
+## Error-aware master-admin demo lead status mutations — source delivered, Muse gate pending
+
+Branch: chatgpt/demo-status-mutations.
+Preserved demo pagination parent: 6b48241c12b18b72a024f2ddc8261963e22e8f26.
+Website implementation/tests: 3b9b77ef1fef533d705f33bdfba7460b42599f07.
+Paired engine implementation: asadchoudharry/zillbill-engine@dc85fcdc5cd3a9d81fcf61a13d7c4b50935cbe3d; engine regression tests a62d887376a269e1f71a79bc621985c85cffda7e.
+
+### Delivered
+
+- API response type now requires confirmed: true. Client rejects missing/false confirmation, mismatched lead IDs and mismatched returned statuses with HTTP 502-style ApiError rather than showing success.
+- Master-admin lead page distinguishes invalid status (400), missing lead (404), storage unavailable (503) and unknown outcomes; reloads the current page after every mutation attempt. Success toast is shown only after the explicit confirmation and exact requested state are received.
+- No optimistic local status mutation, no fake preview mutation, no new endpoint or authorization mechanism. Existing lead card, search, status filters, pagination and refresh retained.
+
+### Files changed
+
+- package.json
+- src/lib/admin-demo-page.ts
+- src/lib/api.ts
+- src/pages/admin/AdminDemoRequestsPage.tsx
+- tests/demo-status-mutation.test.mjs
+
+### Verification
+
+- Remote branch commit and source blobs retrieved: PASS.
+- Node v22.16.0: node --experimental-strip-types --test tests/admin-demo-page.test.mjs tests/demo-status-mutation.test.mjs: 5 PASS, 0 FAIL, 0 SKIP.
+- Exact committed helper/test blob hashes match local git hash-object: 7047e3bb4bc1cdfc6c858b8a484ce8653af4954e and fa13bbec568d03b68113a9cb6b151e7258e14da9.
+- TypeScript 5.8.3 strict helper check: PASS.
+- Full website lint/build, React component typecheck, real admin BFF/proxy and browser interaction: NOT RUN.
+- Production deployment: NOT RUN.
+
+### Limits and next queue
+
+The UI retains the current-page refresh approach; a successful mutation is confirmed at the moment the engine returns its row, but a concurrent later update can change the state before the refresh. Unknown network outcomes are not treated as rollback or success. Requires paired engine/website rollout because the client now requires confirmed: true. Next independent item: error-aware admin tenant/invoice list retrieval on the engine; the previous report explains the failure mode. No changes to original restaurant POS, Keycloak or Operqon. Muse gates, merges and deploys.
+
+---
+
+## Previous delivery history (preserved)
+
+# Zill Bill delivery report — 2026-12-15
+
 ## Master-admin demo-request pagination — source delivered, Muse gate pending
 
 Branch: chatgpt/admin-demo-pagination.
